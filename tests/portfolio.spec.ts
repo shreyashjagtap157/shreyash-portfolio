@@ -319,7 +319,9 @@ test('case studies cover implemented and actively developed projects', async ({ 
 
   for (const project of projects) {
     if (!['omni', 'nexus', 'kilo', 'helios', 'uep'].includes(project.id)) {
-      await page.locator('.more-projects summary').click()
+      const more = page.locator('.more-projects')
+      const isOpen = await more.evaluate(element => element.hasAttribute('open'))
+      if (!isOpen) await more.locator('summary').click()
     }
     await page.locator(`a.project-title[href="#project/${project.id}"]`).click()
     const detail = page.locator('#project-detail')
