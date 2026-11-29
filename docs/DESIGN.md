@@ -138,3 +138,50 @@ Connect stages to actual specifications, commits, tests, CI runs, deployment che
 Density behavior: Compact shows all four stages and concise outputs; Comfortable adds explanations and examples; Detailed adds acceptance criteria, evidence, limitations and decision records. No stage or maturity/status may be hidden. Support all themes, five UI locales, responsive viewports, keyboard/touch operation, visible focus, reduced motion and WCAG AA contrast.
 
 Use restrained motion only (transform, opacity or clip-path), and ensure motion never carries essential meaning. This approved methodology must remain consistent with the 'How I build' section, case studies and project evidence register.
+## Project detail cards and destination links (approved direction — 2026-11-29)
+
+Project cards are navigational entry points, not inert promotional tiles. Preserve the existing semantic project article and hash-routed detail infrastructure; extend it rather than creating nested interactive controls or a competing routing model.
+
+- Activating a project card's primary title/summary area opens the complete project detail view using the existing real hash route. Browser Back/Forward, direct links, focus placement, and return-to-list behavior must work.
+- The expanded detail view must provide a useful case study: purpose/problem, user contribution and role, constraints, architecture, key decisions/trade-offs, implementation scope, technologies, maturity, evidence, limitations, next milestones, and related research where verified.
+- Provide distinct, clearly labeled destination actions for the live project/demo (only if one exists), source repository, documentation/specification, issue or release, and related paper. Omit unavailable destinations rather than rendering dead or guessed links.
+- Do not make the entire card a single click target if it contains separate destination actions. Use separate semantic anchors with distinct accessible names; never nest anchors/buttons or put interactive controls inside another interactive element.
+- Use project-specific visual assets or precise technical SVG diagrams that communicate the actual architecture/workflow. Do not use generic stock imagery, generated cyberpunk/dashboard mockups, unrelated decorative pictures, or the previous assistant-generated portfolio reference images. Those images are explicitly rejected as design direction and must not be treated as assets or implementation references.
+- Each project visual must have a defined purpose, consistent aspect ratio/crop, responsive sizing, descriptive alt text when informative, and empty alt text when purely decorative. Use local optimized assets or authored SVG/CSS diagrams; avoid remote image hotlinks and unnecessary third-party image services.
+- Visuals must be restrained and content-led: typography, hierarchy, whitespace, layout, and evidence carry the design. Avoid excessive glow, glassmorphism, neon decoration, dense grids, fake terminal motifs, and animation that competes with reading.
+
+## Professional profile links and iconography (approved direction — 2026-11-29)
+
+Create a dedicated, reusable professional-links model and presentation component. Use the canonical identity/profile data rather than duplicating URLs in components.
+
+Verified profile destinations currently in src/data/profile.ts:
+- GitHub: https://github.com/shreyashjagtap157
+- LinkedIn: https://www.linkedin.com/in/shreyash-jagtap-48a359356/
+
+Requested additional destinations:
+- HackerRank: include when the user supplies or confirms the exact profile URL.
+- Rootcode: include when the user supplies or confirms the exact profile URL and the intended service/profile destination.
+- Other professional destinations may be added from confirmed URLs only.
+
+Every profile link should have a recognizable, consistent local brand icon or an accessible text label. Prefer bundled SVG brand marks from a vetted icon set or small authored SVG assets; do not fetch logos at runtime, use emoji as brand marks, or depend on external image hosts. Provide visible text/accessible names so icon-only links are never ambiguous. External links must use safe target/rel behavior, clear focus states, and appropriate link purpose.
+
+Project destination links and professional profile links are different concepts and must remain distinct in the data model and UI. Do not use profile icons as substitutes for project action labels.
+
+## Front-end design system and semantic token architecture (approved direction — 2026-11-29)
+
+Use a modern, semantic, token-driven front-end architecture as the implementation template. This means a maintainable design system—not a visual imitation of a generated mockup or a fashionable effects stack.
+
+- Foundation tokens: semantic color roles, typography, spacing, sizing, radii, borders, elevation, layering, focus, motion and breakpoints.
+- Theme tokens: map each of the four existing themes onto the same semantic roles. Components must consume semantic tokens, not theme-specific hardcoded colors.
+- Layout tokens: content widths, grids, section spacing, card spacing, responsive breakpoints and density scales.
+- Component tokens: navigation, buttons, inputs, cards, project details, timeline, settings, badges, icons and dialogs.
+- State tokens: hover, focus-visible, active, selected, disabled, invalid, loading and success states.
+- Motion tokens: duration, easing, distance and reduced-motion behavior. Motion must be purposeful, bounded, and never required to understand content.
+- Semantic HTML and accessible names are mandatory. Use landmarks, headings in logical order, articles for project entries, lists for collections, buttons for state changes, and anchors for navigation.
+- Prefer CSS custom properties and typed design-token definitions with one source of truth. Validate token references and theme completeness. Avoid arbitrary one-off values unless documented as a deliberate exception.
+- Keep components composable and scoped; avoid global selectors that leak styles, duplicated component variants, unnecessary dependencies, and runtime-generated styles.
+- Preserve all current themes, five locales, reading lenses, density modes, responsive behavior, reduced motion and accessibility requirements.
+
+## Visual direction correction (explicit user rejection — 2026-11-29)
+
+The previously generated portfolio concept images are rejected by the user as visually distracting and unsuitable. Do not reuse, reproduce, or treat them as design references. Do not add generated images merely to fill empty space. The design direction is a refined, contemporary, semantic front-end system with disciplined typography, deliberate whitespace, restrained color, coherent component geometry, clear information hierarchy, and project visuals that explain real engineering work.
