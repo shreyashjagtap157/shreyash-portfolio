@@ -329,6 +329,9 @@ test('case studies cover implemented and actively developed projects', async ({ 
     await expect.poll(offset).toBeLessThan(40)
 
     await page.locator('.back-link').click()
+    if (!['omni', 'nexus', 'kilo', 'helios', 'uep'].includes(project.id)) {
+      await page.locator('.more-projects summary').click()
+    }
     await expect(page.locator(`a.project-title[href="#project/${project.id}"]`)).toBeVisible()
   }
 })

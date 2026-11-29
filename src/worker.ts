@@ -50,9 +50,6 @@ function plainText(value: string): string {
     .trim()
 }
 
-function attribute(tag: string, name: string): string | null {
-  return tag.match(new RegExp('\\b' + name + '\\s*=\\s*"([^"]*)"', 'i'))?.[1] ?? null
-}
 
 function isCalendarDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false

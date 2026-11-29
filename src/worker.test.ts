@@ -451,7 +451,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv },
+        { ASSETS: assetEnv, GITHUB_TOKEN: 'test-token' },
       )
       const body = await response.json() as { partial: boolean; pushes: unknown[] }
       expect(response.status).toBe(200)
@@ -489,7 +489,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv },
+        { ASSETS: assetEnv, GITHUB_TOKEN: 'test-token' },
       )
       const body = await response.json() as { partial: boolean; pushes: unknown[] }
       expect(response.status).toBe(200)
@@ -547,7 +547,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv, ACTIVITY_KV: kv },
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, GITHUB_TOKEN: 'test-token' },
       )
       const body = await response.json() as {
         partial: boolean
@@ -599,7 +599,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv, ACTIVITY_KV: kv },
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, GITHUB_TOKEN: 'test-token' },
       )
       const body = await response.json() as {
         contributions: { date: string; level: number }[]
@@ -652,7 +652,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv, ACTIVITY_KV: kv },
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, GITHUB_TOKEN: 'test-token' },
       )
       const body = await response.json() as typeof previous
       expect(response.status).toBe(200)
