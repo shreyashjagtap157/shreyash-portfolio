@@ -28,30 +28,6 @@ export function Projects() {
     return () => window.removeEventListener('hashchange', readHash)
   }, [])
 
-  useEffect(() => {
-    if (!detailId || !PROJECTS.some(project => project.id === detailId)) return
-
-    const frame = window.requestAnimationFrame(() => {
-      const detail = document.getElementById('project-detail')
-      if (!detail) return
-
-      const root = document.documentElement
-      const previousScrollBehavior = root.style.scrollBehavior
-      root.style.scrollBehavior = 'auto'
-      detail.scrollIntoView({ block: 'start', behavior: 'auto' })
-
-      // The initial scroll makes the sticky toolbar settle at its pinned height.
-      // Measure that actual height, then correct the target position below it.
-      const toolbar = document.querySelector<HTMLElement>('.toolbar')
-      const toolbarBottom = toolbar?.getBoundingClientRect().bottom ?? 0
-      const gap = detail.getBoundingClientRect().top - toolbarBottom
-      window.scrollBy(0, gap - 16)
-      root.style.scrollBehavior = previousScrollBehavior
-    })
-
-    return () => window.cancelAnimationFrame(frame)
-  }, [detailId])
-
   const selectedProject = PROJECTS.find(project => project.id === detailId)
   if (selectedProject) {
     return (

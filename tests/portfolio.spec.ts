@@ -33,7 +33,7 @@ test.describe('responsive layout across themes and densities', () => {
 })
 
 
-test('desktop first viewport shows a balanced hero and the start of selected work', async ({ page }) => {
+test('desktop first viewport shows the balanced hero and current experience', async ({ page }) => {
   await page.setViewportSize({ width: 1648, height: 785 })
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
@@ -41,21 +41,24 @@ test('desktop first viewport shows a balanced hero and the start of selected wor
   const metrics = await page.evaluate(() => {
     const heroCopy = document.querySelector<HTMLElement>('.hero-copy')
     const heroVisual = document.querySelector<HTMLElement>('.viz')
-    const selectedWorkHeading = document.querySelector<HTMLElement>('#work h2')
-    if (!heroCopy || !heroVisual || !selectedWorkHeading) {
-      throw new Error('The hero or selected-work section is missing from the page.')
+    const experienceHeading = document.querySelector<HTMLElement>('#exp h2')
+    const currentRole = document.querySelector<HTMLElement>('#exp .row')
+    if (!heroCopy || !heroVisual || !experienceHeading || !currentRole) {
+      throw new Error('The hero or current experience section is missing from the page.')
     }
     const copy = heroCopy.getBoundingClientRect()
     const visual = heroVisual.getBoundingClientRect()
-    const work = selectedWorkHeading.getBoundingClientRect()
+    const experience = experienceHeading.getBoundingClientRect()
+    const role = currentRole.getBoundingClientRect()
     return {
       viewportHeight: window.innerHeight,
       copyWidth: copy.width,
       copyBottom: copy.bottom,
       visualLeft: visual.left,
       visualRight: visual.right,
-      workHeadingTop: work.top,
-      workHeadingBottom: work.bottom,
+      experienceHeadingTop: experience.top,
+      currentRoleTop: role.top,
+      currentRoleBottom: role.bottom,
     }
   })
 
@@ -63,8 +66,9 @@ test('desktop first viewport shows a balanced hero and the start of selected wor
   expect(metrics.copyBottom).toBeLessThan(metrics.viewportHeight)
   expect(metrics.visualLeft).toBeGreaterThan(0)
   expect(metrics.visualRight).toBeLessThan(1648)
-  expect(metrics.workHeadingTop).toBeLessThan(metrics.viewportHeight)
-  expect(metrics.workHeadingBottom).toBeLessThan(metrics.viewportHeight)
+  expect(metrics.experienceHeadingTop).toBeLessThan(metrics.viewportHeight)
+  expect(metrics.currentRoleTop).toBeLessThan(metrics.viewportHeight)
+  expect(metrics.currentRoleBottom).toBeLessThan(metrics.viewportHeight)
 })
 
 test.describe('theme, density and dropdown interactions', () => {
