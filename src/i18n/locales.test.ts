@@ -38,6 +38,45 @@ describe('portfolio content integrity', () => {
     })
   })
 
+  it('keeps the five-locale experience timeline and education aligned with the confirmed résumé', () => {
+    const dictionaries = [en, de, fr, hi, mr]
+    for (const dictionary of dictionaries) {
+      for (const key of ['e1k', 'e1t', 'e1d', 'e2k', 'e2t', 'e2d', 'e3k', 'e3t', 'e3d', 'e4k', 'e4t', 'e4d', 'e5k', 'e5t', 'e5d', 'education_heading', 'experience_lead', 'availability', 'copy_email', 'source_code', 'last_updated']) {
+        expect(dictionary[key as keyof typeof dictionary]).toBeTruthy()
+      }
+    }
+    expect(en.e1k).toBe('Jul 2026 to present')
+    expect(en.e2k).toBe('Dec 2024 to Mar 2026')
+    expect(en.e3k).toBe('Concluded 2023')
+    expect(en.e3d).toContain('Ansible')
+    expect(en.e4t).toContain('Pune Institute of Computer Technology')
+    expect(en.e5d).toContain('Claude 101')
+  })
+
+  it('keeps the detailed density label and motion preferences in every locale', () => {
+    for (const dictionary of [en, de, fr, hi, mr]) {
+      expect(dictionary.dens_detailed).toBeTruthy()
+      expect(dictionary.motion).toBeTruthy()
+      expect(dictionary.motion_auto).toBeTruthy()
+      expect(dictionary.motion_reduced).toBeTruthy()
+      expect(dictionary.motion_full).toBeTruthy()
+      expect(dictionary.preferences).toBeTruthy()
+      expect(dictionary.explorer_title).toBeTruthy()
+      expect(dictionary.explorer_fixed).toBeTruthy()
+    }
+  })
+
+  it('describes the current AetherOS kernel milestone without implying full platform completion', () => {
+    expect(PROJECTS.find(project => project.id === 'aether')?.status).toBe('progress')
+    for (const dictionary of [en, de, fr, hi, mr]) {
+      expect(dictionary.p_aether).toContain('RISC-V64')
+      expect(dictionary.detail_aether).toContain('QEMU')
+    }
+    expect(en.p_aether).toContain('bare-metal kernel')
+    expect(en.detail_aether).toContain('does not qualify a complete desktop release')
+    expect(en.detail_aether).toContain('Complete Platform Goal remains active')
+  })
+
   it('has exactly 14 unique selected repositories and project identifiers', () => {
     expect(PROJECTS).toHaveLength(14)
     expect(new Set(PROJECTS.map(project => project.id)).size).toBe(14)

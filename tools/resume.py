@@ -22,16 +22,18 @@ s=[Paragraph("Shreyash Satish Jagtap",N),
 Paragraph("Backend and AI Systems Developer",H),
 Paragraph("Pune, Maharashtra, India | ssjagtap2016@gmail.com",H),
 Paragraph("LinkedIn: linkedin.com/in/shreyash-jagtap-48a359356 | GitHub: github.com/shreyashjagtap157",H)]
-s+=sec("Summary")+[Paragraph("Backend and full-stack developer building Django and Java services and AI-integrated systems. Independent work spans a Rust programming language (Omni), a local-first multi-agent platform (NexusAgent), an education platform (UEP) and systems and AI research projects. Targeting AI-integrated backend, agentic AI and developer-tools roles.",B)]
-s+=sec("Experience")+[job("Java Full Stack Developer with Generative AI (Intern)","Puneri Pattern Pvt. Ltd., Pune | 17 Jun 2026 - Present"),
+s+=sec("Summary")+[Paragraph("Backend and full-stack developer with experience in Django REST APIs, Java full-stack development, and server/mesh configuration automation using Python and Ansible. Independent work spans Omni (Rust compiler/toolchain), NexusAgent (local-first multi-agent platform), UEP (multi-tenant education platform) and systems and AI research projects. Targeting AI-integrated backend, agentic AI and developer-tools roles.",B)]
+s+=sec("Experience")+[job("Java Full Stack Developer with Generative AI (Intern)","Puneri Pattern Pvt. Ltd., Pune | Jul 2026 - Present"),
 bl("Java full-stack development alongside Generative AI training and projects."),Spacer(1,3),
 job("Django Backend Developer (Intern)","Chordz Technologies | Dec 2024 - Mar 2026"),
 bl("Built and maintained REST APIs with Django REST Framework."),
-bl("Delivered 70+ API endpoints across projects, including 30+ for the OldAgeHome application.")]
+bl("Delivered 70+ API endpoints across projects, including 30+ for the OldAgeHome application."),Spacer(1,3),
+job("Software Development Trainee — Configuration Management","Concluded 2023"),
+bl("Implemented, tested and deployed validated Python scripts for server and mesh configuration management; later moved the automation workflow to Ansible.") ]
 s+=sec("Selected projects")+[
 pj("Omni","Rust","specification-governed programming language and toolchain, staged toward a self-hosted compiler; earlier edition also maintained."),
 pj("NexusAgent","Python, Rust","local-first multi-agent platform with specialist teams, provider routing and MCP integration (alpha)."),
-pj("UEP","Java, Spring Boot, React, PostgreSQL","multi-tenant education and training platform with OIDC identity, live classrooms, grading and integrations (in development)."),
+pj("UEP","Java, Spring Boot, React, PostgreSQL","multi-tenant education and training platform with local-native identity, optional Keycloak OIDC, live classrooms, grading and integrations (in development)."),
 pj("AetherOS","specification","capability-based operating system architecture: 41 normative RFCs and an executable reference model."),
 pj("Mosaic-µ","C, Rust, Python","byte-exact universal tokenizer with Unicode support, language packs and a Python binding."),
 pj("Dynamic Neural Computing","Python","formal specification and runtime for dynamic neural computation graphs."),
@@ -47,4 +49,7 @@ s+=sec("Education and certifications")+[job("B.E. Computer Science","Pune Instit
 Paragraph("Anthropic Academy: Claude 101; Building with the Claude API; Claude Code in Action; Introduction to MCP",B)]
 d.build(s)
 from pypdf import PdfReader
-print(len(PdfReader(O).pages),"page(s)")
+pages = len(PdfReader(O).pages)
+if pages != 1:
+    raise SystemExit(f"Résumé must remain one page; generated {pages} pages.")
+print(pages, "page(s)")

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Projects } from './components/Projects'
-import { Approach, CaseStudy, Contact, Experience, Footer, Skills } from './components/Sections'
+import { Approach, CaseStudy, Contact, Education, Experience, Footer, Skills } from './components/Sections'
 import { type ReaderViewId } from './components/ReaderView'
 import { useI18n } from './i18n/I18nProvider'
 
@@ -41,6 +41,7 @@ export default function App() {
   const sections = readerView === 'overview'
     ? [
         <Experience key="experience" />,
+        <Education key="education" />,
         <Projects key="projects" />,
         <Skills key="skills" />,
         <CaseStudy key="case-study" />,
@@ -55,6 +56,7 @@ export default function App() {
           <Skills key="skills" />,
           <Approach key="approach" />,
           <Experience key="experience" />,
+          <Education key="education" />,
         ]
       : readerView === 'research'
         ? [
@@ -63,6 +65,7 @@ export default function App() {
             <CaseStudy key="case-study" />,
             <Skills key="skills" />,
             <Experience key="experience" />,
+            <Education key="education" />,
             <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
           ]
         : [
@@ -81,10 +84,10 @@ export default function App() {
       <main id="main" className="container" data-reader-view={readerView}>
         <Hero readerView={readerView} />
         {sections}
-        <Suspense fallback={null}><EasterEggConsole /></Suspense>
         <Contact />
       </main>
       <Footer />
+      <Suspense fallback={null}><EasterEggConsole /></Suspense>
     </>
   )
 }

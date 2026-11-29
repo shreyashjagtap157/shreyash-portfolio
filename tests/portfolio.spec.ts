@@ -1,8 +1,18 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const THEMES = ['void', 'orbital', 'blueprint', 'aurora'] as const
-const DENSITIES = ['compact', 'comfortable', 'spacious'] as const
+const DENSITIES = ['compact', 'comfortable', 'detailed'] as const
 const WIDTHS = [360, 768, 1024, 1440] as const
+
+async function openPreferences(page: Page) {
+  const trigger = page.locator('.preferences-trigger')
+  if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click()
+}
+
+async function chooseReaderView(page: Page, name: string) {
+  await openPreferences(page)
+  await page.locator('.reader-view-options').getByRole('button', { name, exact: true }).click()
+}
 
 test.describe('responsive layout across themes and densities', () => {
   for (const theme of THEMES) {
@@ -33,6 +43,69 @@ test.describe('responsive layout across themes and densities', () => {
 })
 
 
+test('Preferences exposes the settings and reading-focus controls', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.preferences-trigger')).toBeVisible()
+  await page.locator('.preferences-trigger').click()
+  await expect(page.getByRole('dialog', { name: 'Preferences' })).toBeVisible()
+  await expect(page.locator('.preferences-panel .controls .dd')).toHaveCount(3)
+  await expect(page.locator('.preferences-panel .motion-control select')).toBeVisible()
+  await expect(page.locator('.reader-view-options .reader-view-option')).toHaveCount(4)
+  await page.locator('.preferences-panel .motion-control select').selectOption('reduced')
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('motion'))).toBe('reduced')
+  await page.locator('.preferences-close').click()
+  await expect(page.locator('.preferences-trigger')).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('legacy spacious density migrates to Detailed and remains user-selectable', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('density', 'spacious'))
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'detailed')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('density'))).toBe('detailed')
+  await openPreferences(page)
+  await page.locator('.preferences-panel .controls .dd-btn').nth(2).click()
+  await expect(page.getByRole('option', { name: 'Detailed' })).toBeVisible()
+})
+
+test('hero evidence and explorer present fixed repository-backed facts', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.hero-stat')).toHaveCount(3)
+  await expect(page.locator('.hero-stat').nth(0)).toContainText('70+')
+  await expect(page.locator('.hero-stat').nth(1)).toContainText('14')
+  await expect(page.locator('.hero-stat').nth(2)).toContainText('567 / 44')
+  await expect(page.locator('.hero-explorer')).toBeVisible()
+  await page.getByRole('tab', { name: 'Agents' }).click()
+  await expect(page.locator('.explorer-readout')).toContainText('NexusAgent runtime')
+  await page.locator('.explorer-nodes').getByRole('button', { name: /Shared team blackboard/ }).click()
+  await expect(page.locator('.explorer-readout')).toContainText('persisted')
+  await expect(page.locator('.hero-method-note')).toContainText('no live model calls')
+})
+
+test('experience timeline and separate education match the confirmed résumé details', async ({ page }) => {
+  await page.goto('/')
+  const roles = page.locator('#exp .experience-item')
+  await expect(roles).toHaveCount(3)
+  await expect(roles.nth(0)).toContainText('Jul 2026 to present')
+  await expect(roles.nth(0)).toContainText('Puneri Pattern Pvt. Ltd.')
+  await expect(roles.nth(1)).toContainText('Dec 2024 to Mar 2026')
+  await expect(roles.nth(1)).toContainText('Chordz Technologies')
+  await expect(roles.nth(2)).toContainText('Concluded 2023')
+  await expect(roles.nth(2)).toContainText('Software Development Trainee')
+  await expect(roles.nth(2)).toContainText('Ansible')
+  await expect(page.locator('#education')).toContainText('Pune Institute of Computer Technology')
+  await expect(page.locator('#education')).toContainText('Anthropic Academy')
+})
+
+test('contact offers email copy, résumé and professional profile links without a phone number', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#contact a[href="mailto:ssjagtap2016@gmail.com"]')).toHaveCount(1)
+  await expect(page.locator('#contact a[href="Shreyash_Satish_Jagtap_Resume.pdf"]')).toHaveCount(1)
+  await expect(page.locator('#contact a[href="https://www.linkedin.com/in/shreyash-jagtap-48a359356/"]')).toHaveCount(1)
+  await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(0)
+  await expect(page.locator('#contact .actions button')).toHaveCount(1)
+})
+
 test('desktop first viewport shows the balanced hero and current experience', async ({ page }) => {
   await page.setViewportSize({ width: 1648, height: 785 })
   await page.goto('/')
@@ -40,9 +113,9 @@ test('desktop first viewport shows the balanced hero and current experience', as
 
   const metrics = await page.evaluate(() => {
     const heroCopy = document.querySelector<HTMLElement>('.hero-copy')
-    const heroVisual = document.querySelector<HTMLElement>('.viz')
+    const heroVisual = document.querySelector<HTMLElement>('.hero-explorer')
     const experienceHeading = document.querySelector<HTMLElement>('#exp h2')
-    const currentRole = document.querySelector<HTMLElement>('#exp .row')
+    const currentRole = document.querySelector<HTMLElement>('#exp .experience-item')
     if (!heroCopy || !heroVisual || !experienceHeading || !currentRole) {
       throw new Error('The hero or current experience section is missing from the page.')
     }
@@ -147,21 +220,19 @@ test.describe('theme, density and dropdown interactions', () => {
 })
 
 test.describe('navigation and project behavior', () => {
-  test('top navigation is horizontally scrollable with a visible scrollbar', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 900 })
+  test('fixed primary navigation keeps six destinations and mobile menu opens/closes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-    const metrics = await nav.evaluate(element => ({
-      scrollWidth: element.scrollWidth,
-      clientWidth: element.clientWidth,
-      overflowX: getComputedStyle(element).overflowX,
-      scrollbarWidth: getComputedStyle(element).scrollbarWidth,
-    }))
-    expect(metrics.overflowX).toBe('auto')
-    expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth)
-    expect(metrics.scrollbarWidth).toBe('thin')
-    await nav.evaluate(element => { element.scrollLeft = element.scrollWidth })
-    expect(await nav.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+    await expect(nav.getByRole('link')).toHaveText(['About', 'Experience', 'Projects', 'Skills', 'GitHub activity', 'Contact'])
+    const menu = page.locator('.mobile-menu-toggle')
+    await expect(menu).toBeVisible()
+    await menu.click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await expect(nav).toBeVisible()
+    await nav.getByRole('link', { name: 'Projects' }).click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await expect(page).toHaveURL(/#work$/)
   })
 
   test('About is the first primary navigation item and targets the hero statement', async ({ page }) => {
@@ -171,32 +242,6 @@ test.describe('navigation and project behavior', () => {
     await expect(nav.getByRole('link').first()).toHaveAttribute('href', '#about')
     await expect(page.locator('#about h1')).toBeVisible()
   })
-
-  
-test('desktop navigation remains scrollable until the complete row fits', async ({ page }) => {
-  await page.goto('/')
-  await page.evaluate(() => document.fonts.ready)
-  const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-  const controls = page.locator('.toolbar-in .controls')
-  for (const width of [1100, 1200, 1360]) {
-    await page.setViewportSize({ width, height: 900 })
-    const metrics = await page.evaluate(() => {
-      const navElement = document.querySelector<HTMLElement>('.toolbar-in .primary-nav')!
-      const controlsElement = document.querySelector<HTMLElement>('.toolbar-in .controls')!
-      const navRect = navElement.getBoundingClientRect()
-      const controlsRect = controlsElement.getBoundingClientRect()
-      return { overflowX:getComputedStyle(navElement).overflowX, scrollbarWidth:getComputedStyle(navElement).scrollbarWidth, navRight:navRect.right, controlsLeft:controlsRect.left }
-    })
-    expect(metrics.overflowX).toBe('auto')
-    expect(metrics.scrollbarWidth).toBe('thin')
-    expect(metrics.navRight).toBeLessThanOrEqual(metrics.controlsLeft + 1)
-  }
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const wide = await nav.evaluate(element => ({ overflowX:getComputedStyle(element).overflowX, scrollbarWidth:getComputedStyle(element).scrollbarWidth, scrollWidth:element.scrollWidth, clientWidth:element.clientWidth }))
-  expect(wide.overflowX).toBe('auto')
-  expect(wide.scrollbarWidth).toBe('none')
-  expect(wide.scrollWidth).toBeLessThanOrEqual(wide.clientWidth + 1)
-  await expect(controls).toBeVisible()
 })
 
 test.describe('localized project case studies', () => {
@@ -246,24 +291,15 @@ test.describe('localized contact links', () => {
   }
 })
 
-  test('primary navigation follows the selected reading path', async ({ page }) => {
+  test('primary navigation remains stable across reader focus changes', async ({ page }) => {
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-    await expect(nav.getByRole('link')).toHaveText([
-      'About', 'Experience', 'Projects', 'Case study', 'Skills', 'GitHub activity', 'Contact',
-    ])
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Overview', exact: true }).click()
-    await expect(nav.getByRole('link')).toHaveText([
-      'About', 'Experience', 'Projects', 'Skills', 'Case study', 'GitHub activity', 'Contact',
-    ])
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Engineering', exact: true }).click()
-    await expect(nav.getByRole('link')).toHaveText([
-      'About', 'Projects', 'Case study', 'GitHub activity', 'Skills', 'Experience', 'Contact',
-    ])
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Research', exact: true }).click()
-    await expect(nav.getByRole('link')).toHaveText([
-      'About', 'How I approach engineering', 'Projects', 'Case study', 'Skills', 'Experience', 'GitHub activity', 'Contact',
-    ])
+    const links = ['About', 'Experience', 'Projects', 'Skills', 'GitHub activity', 'Contact']
+    await expect(nav.getByRole('link')).toHaveText(links)
+    for (const view of ['Overview', 'Engineering', 'Research', 'Balanced']) {
+      await chooseReaderView(page, view)
+      await expect(nav.getByRole('link')).toHaveText(links)
+    }
   })
 
 test('case studies cover implemented and actively developed projects', async ({ page }) => {
@@ -454,7 +490,8 @@ test.describe('audience-adaptive reader views', () => {
   test('starts in the balanced view and keeps every portfolio section available', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'balanced')
-    await expect(page.getByRole('group', { name: 'Choose how to explore' }).getByRole('button')).toHaveCount(4)
+    await openPreferences(page)
+    await expect(page.locator('.reader-view-options .reader-view-option')).toHaveCount(4)
     for (const id of ['exp', 'work', 'case', 'skills', 'approach', 'activity', 'contact']) {
       await expect(page.locator('#' + id)).toHaveCount(1)
     }
@@ -466,21 +503,19 @@ test.describe('audience-adaptive reader views', () => {
 
   test('overview puts experience and education before selected work', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Overview' }).click()
+    await chooseReaderView(page, 'Overview')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'overview')
     const order = await page.locator('#main').evaluate(main => {
-      const ids = ['exp', 'work', 'skills', 'case', 'approach', 'activity']
+      const ids = ['exp', 'education', 'work', 'skills', 'case', 'approach', 'activity']
       return ids.map(id => Array.from(main.children).findIndex(node => node.id === id))
     })
-    expect(order[0]).toBeLessThan(order[1])
-    expect(order[1]).toBeLessThan(order[2])
-    expect(order[2]).toBeLessThan(order[3])
+    expect(order).toEqual([...order].sort((a, b) => a - b))
     await expect(page.locator('.project-card')).toHaveCount(14)
   })
 
   test('engineering puts projects, case studies and implementation activity first', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Engineering' }).click()
+    await chooseReaderView(page, 'Engineering')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'engineering')
     const order = await page.locator('#main').evaluate(main => {
       const ids = ['work', 'case', 'activity', 'skills', 'approach', 'exp']
@@ -493,10 +528,10 @@ test.describe('audience-adaptive reader views', () => {
 
   test('research puts the engineering approach and project context first', async ({ page }) => {
     await page.goto('/')
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Research', exact: true }).click()
+    await chooseReaderView(page, 'Research')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'research')
     const order = await page.locator('#main').evaluate(main => {
-      const ids = ['approach', 'work', 'case', 'skills', 'exp', 'activity']
+      const ids = ['approach', 'work', 'case', 'skills', 'exp', 'education', 'activity']
       return ids.map(id => Array.from(main.children).findIndex(node => node.id === id))
     })
     expect(order).toEqual([...order].sort((a, b) => a - b))
@@ -505,11 +540,11 @@ test.describe('audience-adaptive reader views', () => {
 
   test('reader preference persists locally and Balanced resets the selection', async ({ page }) => {
     await page.goto('/')
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Research', exact: true }).click()
+    await chooseReaderView(page, 'Research')
     await expect.poll(() => page.evaluate(() => localStorage.getItem('reader-view-v1'))).toBe('research')
     await page.reload()
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'research')
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Balanced', exact: true }).click()
+    await chooseReaderView(page, 'Balanced')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'balanced')
     await expect.poll(() => page.evaluate(() => localStorage.getItem('reader-view-v1'))).toBe('balanced')
   })
@@ -523,7 +558,7 @@ test.describe('audience-adaptive reader views', () => {
     })
     await page.goto('/')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'balanced')
-    await page.getByRole('button', { name: 'Overview' }).click()
+    await chooseReaderView(page, 'Overview')
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'overview')
   })
 
@@ -532,6 +567,7 @@ test.describe('audience-adaptive reader views', () => {
       await page.goto('/')
       await page.evaluate(value => localStorage.setItem('lang', value), locale)
       await page.reload()
+      await openPreferences(page)
       await expect(page.locator('.reader-view')).toBeVisible()
       await expect(page.locator('.reader-view-option')).toHaveCount(4)
       await expect(page.locator('.reader-view-copy h2')).not.toBeEmpty()
@@ -546,13 +582,13 @@ test.describe('audience-adaptive reader views', () => {
     await page.goto('/')
     const intro = page.locator('.hero .sub')
     const balanced = await intro.textContent()
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Engineering', exact: true }).click()
+    await chooseReaderView(page, 'Engineering')
     await expect(intro).toContainText('architecture')
     const engineering = await intro.textContent()
     expect(engineering).not.toBe(balanced)
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Research', exact: true }).click()
+    await chooseReaderView(page, 'Research')
     await expect(intro).toContainText('assumptions')
-    await page.locator('.reader-view-options').getByRole('button', { name: 'Overview', exact: true }).click()
+    await chooseReaderView(page, 'Overview')
     await expect(intro).toContainText('experience')
   })
 
@@ -610,7 +646,8 @@ test('reader view controls support keyboard navigation without changing URL or h
   await page.goto('/')
   const initialUrl = page.url()
   const historyLength = await page.evaluate(() => history.length)
-  const group = page.getByRole('group', { name: 'Choose how to explore' })
+  await openPreferences(page)
+  const group = page.locator('.reader-view-options')
   const balanced = group.getByRole('button', { name: 'Balanced', exact: true })
   const overview = group.getByRole('button', { name: 'Overview', exact: true })
 
@@ -641,7 +678,8 @@ test('reader controls and the optional console remain touch-usable on a narrow v
     }))
     expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth)
 
-    await page.getByRole('button', { name: 'Research', exact: true }).tap()
+    await page.locator('.preferences-trigger').tap()
+    await page.locator('.reader-view-options').getByRole('button', { name: 'Research', exact: true }).tap()
     await expect(page.locator('#main')).toHaveAttribute('data-reader-view', 'research')
 
     const details = page.locator('.portfolio-console details')

@@ -6,7 +6,7 @@ export const PROJECTS: Project[] = [
   { id: 'omni', name: 'Omni', cat: 'sys', status: 'progress', tags: ['Rust', 'Compilers', 'Specifications'], repo: 'Omni---New' },
   { id: 'helios', name: 'Helios', cat: 'ai', status: 'spec', tags: ['Symbolic reasoning', 'Knowledge systems', 'Architecture'], repo: 'Helios' },
   { id: 'nexus', name: 'NexusAgent', cat: 'ai', status: 'alpha', tags: ['Python', 'Multi-agent systems', 'MCP'], repo: 'nexus-agent' },
-  { id: 'aether', name: 'AetherOS', cat: 'sys', status: 'spec', tags: ['OS architecture', 'Rust', 'Capabilities'], repo: 'AetherOS' },
+  { id: 'aether', name: 'AetherOS', cat: 'sys', status: 'progress', tags: ['OS architecture', 'Rust', 'Capabilities'], repo: 'AetherOS' },
   { id: 'mosaic', name: 'Mosaic-µ', cat: 'sys', status: 'candidate', tags: ['C', 'Rust', 'Python', 'Unicode'], repo: 'Mosaic' },
   { id: 'kilo', name: 'Kilo Code fork', cat: 'ai', status: 'progress', tags: ['TypeScript', 'Specialist agents', 'Swarm orchestration', 'NVIDIA NIM (experimental)'], repo: 'kilocode' },
   { id: 'dnc', name: 'Dynamic Neural Computation', cat: 'ai', status: 'research', tags: ['Python', 'Execution model', 'Formal methods'], repo: 'Dynamic-Neural-Computing' },

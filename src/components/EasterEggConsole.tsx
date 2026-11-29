@@ -42,7 +42,7 @@ export function EasterEggConsole() {
   }
 
   return (
-    <section className="portfolio-console" aria-labelledby="portfolio-console-title">
+    <section className="portfolio-console container" id="console" aria-labelledby="portfolio-console-title">
       <details onKeyDown={closeOnEscape}>
         <summary id="portfolio-console-title">{t('console_title')}</summary>
         <div className="portfolio-console-body">

@@ -1,9 +1,10 @@
+import { useEffect, useRef, useState } from 'react'
 import { Logo } from './Logo'
 import { Controls } from './Controls'
-import { useEffect, useState } from 'react'
-import { useI18n } from '../i18n/I18nProvider'
-import { NAME } from '../data/profile'
 import { ReaderView, type ReaderViewId } from './ReaderView'
+import { useI18n } from '../i18n/I18nProvider'
+import { MotionControl } from './MotionControl'
+import { NAME } from '../data/profile'
 
 interface HeaderProps {
   readerView: ReaderViewId
@@ -12,70 +13,107 @@ interface HeaderProps {
 
 const NAV_ITEMS: Record<string, string> = {
   about: 'n_about',
+  exp: 'n_exp',
   work: 'n_work',
-  case: 'n_case',
   skills: 'n_skills',
   activity: 'n_activity',
-  exp: 'n_exp',
-  approach: 'a_h',
   contact: 'n_contact',
 }
-
-const NAV_ORDER: Record<ReaderViewId, readonly string[]> = {
-  balanced: ['about', 'exp', 'work', 'case', 'skills', 'activity', 'contact'],
-  overview: ['about', 'exp', 'work', 'skills', 'case', 'activity', 'contact'],
-  engineering: ['about', 'work', 'case', 'activity', 'skills', 'exp', 'contact'],
-  research: ['about', 'approach', 'work', 'case', 'skills', 'exp', 'activity', 'contact'],
-}
-const ALL_NAV_IDS = Object.keys(NAV_ITEMS)
+const NAV_IDS = Object.keys(NAV_ITEMS)
 
 export function Header({ readerView, onReaderViewChange }: HeaderProps) {
   const { t, mt, lang } = useI18n()
   const [activeSection, setActiveSection] = useState<string | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
+  const preferences = useRef<HTMLDivElement>(null)
+  const preferencesButton = useRef<HTMLButtonElement>(null)
   const translatedCopyUrl = 'https://translate.google.com/translate?sl=en&tl=' + lang + '&u=' + encodeURIComponent('https://shreyash-portfolio.ssjagtap2016.workers.dev/')
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(entries => {
       const visible = entries
-        .filter(entry => entry.isIntersecting && ALL_NAV_IDS.includes(entry.target.id))
+        .filter(entry => entry.isIntersecting && NAV_IDS.includes(entry.target.id))
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
       if (visible) setActiveSection(visible.target.id)
     }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.15, 0.35, 0.6] })
-    ALL_NAV_IDS.forEach(id => {
+    NAV_IDS.forEach(id => {
       const section = document.getElementById(id)
       if (section) observer.observe(section)
     })
     return () => observer.disconnect()
   }, [])
 
+  useEffect(() => {
+    if (!preferencesOpen) return
+    const closeOutside = (event: PointerEvent) => {
+      if (!preferences.current?.contains(event.target as Node)) setPreferencesOpen(false)
+    }
+    const closeEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPreferencesOpen(false)
+        preferencesButton.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeEscape)
+    }
+  }, [preferencesOpen])
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
     <>
-      <header className="container top" id="top">
-        <a className="brand" href="#top" aria-label={NAME + ', home'}>
-          <Logo /><span className="brand-name" translate="no">{NAME}</span>
-        </a>
-        <ReaderView compact value={readerView} onChange={onReaderViewChange} />
-        <p className="header-location">{t('loc')}</p>
-      </header>
-      <div className="toolbar">
-        <div className="container toolbar-in">
-          <nav className="primary-nav" aria-label={t('nav_primary')} tabIndex={0}>
-            {NAV_ORDER[readerView].map(id => (
+      <header className="site-header" id="top">
+        <div className="container site-header-inner">
+          <a className="site-brand" href="#top" aria-label={NAME + ', home'}>
+            <Logo />
+            <span className="site-brand-name" translate="no">{NAME}</span>
+          </a>
+          <nav id="primary-navigation" className={'site-nav' + (menuOpen ? ' is-open' : '')} aria-label={t('nav_primary')}>
+            {Object.entries(NAV_ITEMS).map(([id, key]) => (
               <a key={id} href={'#' + id} className={activeSection === id ? 'active' : ''}
-                aria-current={activeSection === id ? 'location' : undefined}>{t(NAV_ITEMS[id])}</a>
+                aria-current={activeSection === id ? 'location' : undefined} onClick={closeMenu}>{t(key)}</a>
             ))}
           </nav>
-          <Controls />
-        </div>
-        {mt !== 'idle' && (
-          <div className="container notice" role="status">
-            {mt === 'busy' && t('mt_busy')}
-            {mt === 'ok' && t('mt_note')}
-            {mt === 'none' && <>{t('mt_none')} <a href={translatedCopyUrl} target="_blank" rel="noopener noreferrer">{t('mt_open')}</a></>}
+          <div className="site-header-actions">
+            <a className="site-contact-link" href="#contact">{t('b2')}</a>
+            <div className="preferences" ref={preferences}>
+              <button ref={preferencesButton} className="preferences-trigger" type="button"
+                aria-haspopup="dialog" aria-expanded={preferencesOpen} aria-controls="preferences-panel"
+                onClick={() => setPreferencesOpen(open => !open)}>
+                <span aria-hidden="true">⚙</span><span>{t('preferences')}</span>
+              </button>
+              {preferencesOpen && (
+                <section className="preferences-panel" id="preferences-panel" role="dialog" aria-label={t('preferences')}>
+                  <div className="preferences-panel-head">
+                    <h2>{t('preferences')}</h2>
+                    <button className="preferences-close" type="button" onClick={() => setPreferencesOpen(false)} aria-label={t('close')}>×</button>
+                  </div>
+                  <Controls />
+                  <MotionControl />
+                  <ReaderView value={readerView} onChange={onReaderViewChange} />
+                </section>
+              )}
+            </div>
+            <button className="mobile-menu-toggle" type="button" aria-controls="primary-navigation"
+              aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}>
+              <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span><span>{menuOpen ? t('close') : t('menu')}</span>
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      </header>
+      {mt !== 'idle' && (
+        <div className="container mt-status" role="status">
+          {mt === 'busy' && t('mt_busy')}
+          {mt === 'ok' && t('mt_note')}
+          {mt === 'none' && <>{t('mt_none')} <a href={translatedCopyUrl} target="_blank" rel="noopener noreferrer">{t('mt_open')}</a></>}
+        </div>
+      )}
     </>
   )
 }

@@ -9,14 +9,15 @@ This document records the content permitted on the public portfolio. Repository 
 - **Role label:** Backend and AI Systems Developer.
 - **Location:** Pune, Maharashtra, India. Publish city-level location only; never publish a street address.
 - **Email:** ssjagtap2016@gmail.com. A separate professional email has not yet been supplied.
-- **Phone:** +91 80876 79022.
 - **LinkedIn:** https://www.linkedin.com/in/shreyash-jagtap-48a359356/.
 - **GitHub:** https://github.com/shreyashjagtap157.
 - **Hosting URL:** The connected Cloudflare account has the free account subdomain `ssjagtap2016.workers.dev`; the existing `shreyash-portfolio` Worker has its `workers.dev` hostname enabled. Public URL: https://shreyash-portfolio.ssjagtap2016.workers.dev/. No custom domain purchase is required.
 
 ## Experience
 
-- **Java Full Stack Developer with Generative AI (Intern)**, Puneri Pattern Pvt. Ltd., Pune — 17 June 2026 to present. Do not add unprovided project, impact, or performance metrics.
+- **Software Development Trainee — Configuration Management**, concluded 2023. Implemented, tested and deployed validated Python scripts for server and mesh configuration management; later moved the automation workflow to Ansible. Employer and start date were not supplied and are intentionally not invented. A planned ServiceNow transition is not presented as completed experience.
+
+- **Java Full Stack Developer with Generative AI (Intern)**, Puneri Pattern Pvt. Ltd., Pune — July 2026 to present. Do not add unprovided project, impact, or performance metrics.
 - **Django Backend Developer (Intern)**, Chordz Technologies — December 2024 to March 2026. Django REST Framework; 70+ API endpoints across projects, including 30+ for OldAgeHome.
 
 ## Education and certifications
@@ -43,7 +44,7 @@ All listed repositories are under https://github.com/shreyashjagtap157/.
 | Omni | `Omni---New` | Early-stage Rust implementation of the specification-governed Omni Edition 1 compiler and toolchain. Self-hosting is a roadmap goal, not an existing capability. |
 | Helios | `Helios` | Concept and evolving specification only. Explicit knowledge, symbolic reasoning, managed memory, planning, and controlled actions. Frozen foundation models are considered only as isolated perception peripherals; their outputs remain untrusted observations, never facts or authority. No runtime implementation exists. |
 | NexusAgent | `nexus-agent` | Local-first general-purpose multi-agent platform for coding, research, analysis, and automation, with specialist teams, tools, memory, MCP, and provider routing. Version 0.3.0-alpha.5 is an unreleased prerelease. |
-| AetherOS | `AetherOS` | Operating-system architecture/specification and host reference prototype. Not a bootable kernel; the QEMU RISC-V64 product slice has not started. |
+| AetherOS | `AetherOS` | RISC-V64 bare-metal kernel and host reference/conformance work, with a documented bounded QEMU boot-qualification milestone. The full desktop platform, installer, physical-board support and complete platform conformance remain open. |
 | Mosaic-µ | `Mosaic` | Byte-exact tokenizer/runtime candidate with C, Rust, and Python components, Unicode handling, and deterministic model packs. Full-release qualification is blocked; do not imply a qualified stable release. |
 | Kilo Code fork | `kilocode` | Public fork of upstream Kilo Code. The top-level README remains upstream-oriented, but the public repository contains committed swarm-specific code under `packages/core/src/kilocode/swarm/` and `packages/opencode/src/kilocode/swarm/`, tests under `packages/opencode/test/kilocode/swarm/`, and qualification/design docs under `docs/swarm/`. M2 durable-state foundation has one passing focused run on an earlier 24 Oct commit; M3 execution/reviewer bridge is in source but its own docs still require current CI and a real provider-backed workload. NVIDIA NIM remains experimental unless separately verified. |
 | Dynamic Neural Computing | `Dynamic-Neural-Computing` | Formal execution model and Python research/reference runtime. External production qualification and full tensor-native execution remain open. |

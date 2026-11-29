@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { MotionControl } from './MotionControl'
+import { usePrefs } from '../theme/PrefsProvider'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
 import { RESUME, EMAIL, LINKEDIN, GITHUB, NAME } from '../data/profile'
@@ -59,13 +61,15 @@ export function Skills() {
 
 export function Approach() {
   const { t } = useI18n()
-  const items = [
+  const allItems = [
     ['a_1h', 'a_1'],
     ['a_2h', 'a_2'],
     ['a_3h', 'a_3'],
     ['a_4h', 'a_4'],
     ['a_5h', 'a_5'],
   ] as const
+  const { density } = usePrefs()
+  const items = density === 'detailed' ? allItems : allItems.slice(0, 3)
   return (
     <Section id="approach" title={t('a_h')} lead={t('a_l')}>
       <div className="approach-grid">
@@ -84,12 +88,16 @@ export function Approach() {
 export function Experience() {
   const { t } = useI18n()
   return (
-    <Section id="exp" title={t('e_h')}>
-      <div className="rows">
-        {['e1', 'e2', 'e3', 'e4'].map(entry => (
-          <article className="row" key={entry}>
-            <span className="when">{t(`${entry}k`)}</span>
-            <div><b>{t(`${entry}t`)}</b><p>{t(`${entry}d`)}</p></div>
+    <Section id="exp" title={t('e_h')} lead={t('experience_lead')}>
+      <div className="experience-timeline">
+        {['e1', 'e2', 'e3'].map((entry, index) => (
+          <article className="experience-item" key={entry}>
+            <div className="experience-marker" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+            <div className="experience-content">
+              <div className="experience-date">{t(`${entry}k`)}</div>
+              <h3>{t(`${entry}t`)}</h3>
+              <p>{t(`${entry}d`)}</p>
+            </div>
           </article>
         ))}
       </div>
@@ -97,18 +105,53 @@ export function Experience() {
   )
 }
 
+export function Education() {
+  const { t } = useI18n()
+  return (
+    <Section id="education" title={t('education_heading')}>
+      <div className="education-grid">
+        <article className="education-card">
+          <span className="education-kicker">{t('e4k')}</span>
+          <h3>{t('e4t')}</h3>
+          <p>{t('e4d')}</p>
+        </article>
+        <article className="education-card">
+          <span className="education-kicker">{t('e5k')}</span>
+          <h3>{t('e5t')}</h3>
+          <p>{t('e5d')}</p>
+        </article>
+      </div>
+    </Section>
+  )
+}
+
 export function Contact() {
   const { t } = useI18n()
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
+  const copyEmail = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
+      await navigator.clipboard.writeText(EMAIL)
+      setCopyState('copied')
+    } catch {
+      setCopyState('error')
+    }
+  }
   return (
     <Section id="contact" title={t('ct_h')} lead={t('ct_l')}>
       <div className="contact-layout">
         <div className="contact-copy">
           <p className="contact-name">{NAME}</p>
           <p className="contact-role">{t('role')}</p>
+          <p className="contact-availability">{t('availability')}</p>
           <div className="actions">
             <a className="btn" href={`mailto:${EMAIL}`}>{t('contact_email')}</a>
+            <button className="btn ghost" type="button" onClick={() => void copyEmail()}>{t('copy_email')}</button>
             <a className="btn ghost" href={RESUME} target="_blank" rel="noopener noreferrer">{t('ct_dl')}</a>
           </div>
+          <p className="copy-email-status" role="status" aria-live="polite">
+            {copyState === 'copied' ? t('copied_email') : copyState === 'error' ? t('copy_email_error') : ''}
+          </p>
         </div>
         <div className="contact-card">
           <p>{t('contact_intro')}</p>
@@ -122,5 +165,16 @@ export function Contact() {
 
 export function Footer() {
   const { t } = useI18n()
-  return <footer className="container foot"><span>{t('foot')}</span><span>© {new Date().getFullYear()} {NAME}</span></footer>
+  return (
+    <footer className="container foot portfolio-footer">
+      <span>{t('foot')}</span>
+      <div className="portfolio-footer-actions">
+        <MotionControl />
+        <a href="https://github.com/shreyashjagtap157/shreyash-portfolio" target="_blank" rel="noopener noreferrer">{t('source_code')}</a>
+        <span>{t('last_updated')}</span>
+        <a href="#console">{t('try_console')}</a>
+        <span>© {new Date().getFullYear()} {NAME}</span>
+      </div>
+    </footer>
+  )
 }
