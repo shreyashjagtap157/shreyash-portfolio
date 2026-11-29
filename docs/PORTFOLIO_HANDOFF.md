@@ -5,7 +5,7 @@
 **Last reconciled:** 2026-11-29 (Asia/Kolkata)  
 **Repository:** https://github.com/shreyashjagtap157/shreyash-portfolio  
 **Default branch:** `main`  
-**Verified HEAD:** `7c49a127a378609d98cda08a3f0f9e732cc38b67` (`7c49a12`)  
+**Verified HEAD at last handoff reconciliation:** `0cc1b7eda3237f63d64f072894e1b0ed324c16eb` (`0cc1b7e`); reconcile live main before implementation.  
 **Latest CI:** [Portfolio CI run 46278448693](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/46278448693) — failed at Production build.
 
 ## 1. Mandatory instructions for the next agent
@@ -36,7 +36,7 @@ These commits are in the remote `main` history. The previous session was explici
 
 ## 3. Current CI and deployment status
 
-Latest workflow: Portfolio CI, run `46278448693`, commit `7c49a12`.
+Latest previously inspected workflow: Portfolio CI, run `46278448693`, commit `7c49a12`. Documentation commits `793c2e6` and `0cc1b7e` were subsequently pushed; their workflow outcomes were not yet confirmed in the previous handoff. Recheck current Actions state.
 
 | Workflow step | Result |
 |---|---|
@@ -263,3 +263,33 @@ Acceptance criteria:
 - [ ] Tests cover all themes, densities, supported locales and key responsive viewports.
 
 Future agents: treat this methodology as an approved design decision. You may improve its interaction and visual execution, but do not remove it, collapse it into generic 'work process' copy, or replace it with unsupported claims without explicit user direction.
+## 14. Additional approved requirements — project navigation, profile links and visual direction (2026-11-29)
+
+### Project cards and expanded case studies
+- Project cards must open a complete, directly linkable expanded project detail view using the existing hash-routing and ProjectDetail architecture. Preserve browser Back/Forward and accessible focus/return behavior.
+- Expanded details should cover problem/purpose, role/contribution, constraints, architecture, decisions/trade-offs, implementation scope, stack, maturity, evidence, limitations, next milestones and related research where supported.
+- Separate project destinations into explicit actions: live demo (only if real), source repository, docs/specification, releases/issues, and related publication. Never invent URLs or render empty actions.
+- Keep the card's main navigation target separate from its repository/demo/documentation anchors. Do not nest interactive controls.
+
+### Professional profile links
+- Canonical verified links in src/data/profile.ts: GitHub https://github.com/shreyashjagtap157 and LinkedIn https://www.linkedin.com/in/shreyash-jagtap-48a359356/.
+- User also requested HackerRank and Rootcode. Exact URLs/usernames have not been provided in available conversation context; add them only after the user supplies or confirms the destinations. Do not guess.
+- Use bundled local SVG brand marks with accessible text/names. No emoji brand marks, runtime logo fetching, or external image hotlinks. Profile links must be distinct from project destination actions.
+
+### Rejected visual references
+- The user explicitly rejected the previously generated portfolio concept images as distracting/eyesore and said not to use them. Do not reuse, imitate or reference those images in implementation or design review.
+- Do not substitute generic stock imagery or generated futuristic dashboards. Use a restrained, contemporary semantic design system and bespoke technical project diagrams only where they explain the actual project.
+
+### Semantic token-driven front-end requirements
+- Implement a coherent design-token system with foundation, semantic color, typography, spacing, sizing, radius, border, elevation, layering, focus, motion, layout, component and state tokens.
+- Map all four existing themes to shared semantic roles; components must not hardcode theme-specific colors or arbitrary spacing.
+- Keep components composable and styles scoped. Use semantic HTML, logical headings, landmarks, articles/lists, buttons for state changes and anchors for navigation.
+- Keep existing five locales, reader lenses, themes, density preferences, responsive behavior, reduced-motion support and accessibility requirements.
+- Visual style: disciplined typography, deliberate whitespace, restrained palette, clear hierarchy and consistent geometry. Avoid excessive glow, glassmorphism, neon decoration, cluttered grids and decorative animation competing with content.
+
+### Implementation order additions
+- After the P0 production-build blocker is fixed and CI is green, inspect existing ProjectDetail, project data, ProjectVisual, profile data and routing before changing them.
+- Extend the existing project detail model and component rather than replacing the routing system. Add verified project action URLs and accessible expansion behavior.
+- Add GitHub/LinkedIn through the canonical profile data; leave HackerRank/Rootcode disabled or absent until exact URLs are confirmed.
+- Add the reusable local-icon professional links component and test external-link accessibility and safe navigation.
+- Update this handoff and docs/DESIGN.md whenever these requirements are implemented or their status changes.
