@@ -185,3 +185,108 @@ Use a modern, semantic, token-driven front-end architecture as the implementatio
 ## Visual direction correction (explicit user rejection — 2026-11-29)
 
 The previously generated portfolio concept images are rejected by the user as visually distracting and unsuitable. Do not reuse, reproduce, or treat them as design references. Do not add generated images merely to fill empty space. The design direction is a refined, contemporary, semantic front-end system with disciplined typography, deliberate whitespace, restrained color, coherent component geometry, clear information hierarchy, and project visuals that explain real engineering work.
+
+
+## User-approved portfolio requirements and design decisions (superseding clarifications — 2026-11-29)
+
+This section records the user's latest decisions. Where an earlier section uses an older label or interaction model, this later dated decision takes precedence.
+
+### Visual quality and OS/workstation references
+
+- The user rejected all generated portfolio concept images created in the prior conversation. Do not use, reproduce, imitate or cite those images as visual references or application assets.
+- Do not generate additional portfolio mockups unless explicitly requested. The user has asked a separate agent to implement the design from this handoff.
+- Target a restrained, contemporary, product-grade interface: semantic visual hierarchy, precise typography, deliberate whitespace, coherent geometry, accessible contrast, calm color and purposeful layout.
+- Do not use overbearing neon gradients, cyberpunk dashboard styling, dense grids of glowing cards, excessive glassmorphism, decorative terminal motifs, gratuitous particles or animation that competes with reading.
+- Revisit the user's exact reference, https://www.parthghayal.com, before implementation. The earlier review is an information-architecture reference only: concise header/hero, capability groups, work cards and detail views, engineering approach, experience, research/open-source, activity, contact and footer. Re-verify the live reference; do not copy its author's identity, metrics, biography, copy or project claims.
+- Research genuine OS and desktop-environment showcase material for accurate workstation/interface presentation. Useful leads: https://desktopenvironments.wordpress.com/, https://github.com/cafehaine/de_showcase and https://yumemiro-os.github.io/gallery.html. Revisit and evaluate these sources; do not mistake illustrative screenshots for evidence of the user's OS implementation.
+- The user mentioned a desktop/OS showcase series that sounded like “Rarity series” and a comparison with around thirteen systems. Exact title and URL remain unresolved; do not invent them.
+- Prefer real screenshots of actual running systems and applications. Clearly label concepts/prototypes. Use custom, restrained architecture diagrams only when screenshots do not explain the project adequately.
+
+### Settings panel and personalization model
+
+All visitor-facing presentation controls belong behind one Settings/Preferences button. Keep the panel closed by default so the site content remains primary.
+
+Settings must provide:
+- One of the four established themes: Void, Orbital, Blueprint or Aurora.
+- Density/content depth: Compact, Comfortable or Verbose (Detailed).
+- A spacing adjustment that can be controlled separately from content depth if the implementation can do so simply and predictably.
+- Portfolio presentation mode: Balanced, Engineering, Researcher or Personal/Hobby.
+- Motion: Auto, Reduced or Full.
+- Language selection across the existing supported locales.
+
+The four portfolio presentation modes supersede the older four-choice reading-lens naming in this document:
+- Balanced is the default general portfolio for recruiters, hiring managers, engineers and general visitors.
+- Engineering emphasizes architecture, implementation, interfaces, tooling, reproducibility, verification and engineering trade-offs.
+- Researcher emphasizes research questions, context, assumptions, methods, specifications, experiments, papers, evidence and open questions.
+- Personal/Hobby emphasizes only user-approved interests, learning, experiments and creative activities. Do not invent personal biography or private interests.
+
+Presentation mode controls emphasis and order; density controls amount of explanation; spacing controls visual rhythm. These axes must remain independently understandable. They may share coherent presets but must not become coupled in a way that produces unpredictable layouts. Every mode retains access to all verified facts and project maturity limitations.
+
+Density presets:
+- Compact: shortest meaningful descriptions, essential facts and evidence, least spacing.
+- Comfortable: moderate description and spacing; default.
+- Verbose/Detailed: expanded explanations, context, architecture, trade-offs, evidence, limitations and next steps, with a more generous layout rhythm.
+
+Never hide project maturity, employment status, essential dates or limitations in Compact mode. Do not satisfy density by shrinking text below accessible sizes or removing semantics. Migrate legacy persisted “spacious” values to Verbose/Detailed without losing preferences.
+
+### Theme-specific and motion behavior
+
+- All four existing themes must share common semantic roles and component geometry; palettes/background treatments are the variable.
+- Blueprint may use a subtle drafting/check grid with restrained movement. Other themes may have similarly quiet ambient effects appropriate to their character.
+- Avoid continuous high-contrast background movement, parallax-heavy behavior, distracting pulses and strong glow.
+- Auto motion follows the platform preference. Reduced motion removes nonessential effects while preserving state feedback and information. Full motion enables restrained transitions only.
+- Motion is progressive enhancement. No essential meaning may depend on animation. Pause any in-view animation when off-screen and preserve static fallbacks.
+
+### Hero and professional identity media
+
+- Show the canonical logo and professional name, Shreyash Satish Jagtap, in the header. Use the identity source in src/data/profile.ts and inspect the existing logo assets before choosing the mark.
+- The hero should contain a concise, evidence-based engineering/research introduction, location at city-level granularity, core domains, and visible Work/Résumé actions.
+- Provide a replaceable, responsive interactive media stage inspired by the interaction style of the user's reference, without copying it. It may host an approved portrait, workstation capture or actual project environment supplied by the user.
+- Do not generate or invent a portrait. If using video, default to muted, provide explicit pause/play controls, pause when off-screen and respect reduced motion. Always provide a static fallback and keep the hero fully useful without the media.
+
+### Project cards and expanded project detail
+
+- Project cards are the entry points to fully expanded, directly linkable project details. Extend the existing ProjectDetail/hash-routing architecture rather than creating a parallel routing system.
+- Preserve browser Back/Forward, direct links, accessible focus movement and return-to-list behavior.
+- Detail content should cover purpose/problem, user role, constraints, architecture, decisions/trade-offs, actual implementation, stack, maturity, evidence, limitations, next milestone and related research when grounded.
+- Show separate actions for a verified live demo, source repository, documentation/specification, releases/issues and related paper. Omit unavailable links; never guess.
+- Project-detail navigation and external repository/demo/documentation actions are separate controls. Never nest interactive controls.
+- Project visuals should explain the real system. Use accurate screenshots or local SVG diagrams; do not insert generic imagery for decoration.
+- Asset-production guidance is in docs/PORTFOLIO_HANDOFF.md, including Omni, AetherOS, UEP, Helios, Nexus, Kilo Code fork and APEX-VCS.
+
+### Engineering methodology and project management
+
+The permanent methodology is **Specify → Build → Verify → Report**. It must be a first-class content section, not decorative copy.
+
+- Specify: research the problem and authoritative sources, constraints, requirements, architecture and measurable acceptance criteria.
+- Build: plan and decompose tasks, dependencies and milestones; maintain a prioritized backlog; implement reviewable increments; record decisions and preserve/commit/push repository history.
+- Verify: run suitable tests, static analysis, builds, security checks, CI and deployment/smoke checks. Distinguish local, CI and production evidence.
+- Report: record completed/partial scope, maturity, evidence, failures, limitations, blockers and next actions.
+- Each stage must expose its purpose and tangible outputs. Verification failure can return work to Specify or Build.
+- Connect to actual project evidence. Label fixed illustrative data as such; do not imply live tracking or CI integrations that do not exist.
+
+### Professional timeline, research, activity and profile destinations
+
+- Present employment as one timeline in reverse chronological order: current/latest work at the top, previous work below, ending at the earliest verified professional role. Do not invent an employment entry for 2022 merely because the user mentioned that year as a possible starting boundary.
+- Keep education and certifications in separate subsections.
+- Show attributable GitHub contribution/commit activity with direct repository or commit links where feasible. Do not attribute company/team output to the user without evidence. A place for future company contributions can be added, but populate it only after the user provides proof.
+- Profile links are distinct from project links. GitHub and LinkedIn are verified in the profile data. HackerRank and Rootcode require the user to supply or confirm exact URLs; do not guess.
+- Add the Research & Publications section when actual paper details are provided. The user expects one or two research papers soon; do not create placeholder publications or claim papers are already published.
+- Publication entries must distinguish Draft, Submitted/Under Review, Preprint, Accepted and Published and include correct authorship, venue, date and DOI/link where applicable.
+
+### Contact form, header and footer
+
+- The contact section must let a visitor submit Name, Email, Phone and Message. Treat the visitor's Phone as their contact detail, not the portfolio owner's phone. Make it optional by default unless the user later specifies otherwise.
+- The form must genuinely submit using a secure server-side path, preferably integrated with the existing Worker architecture after inspecting it. A frontend-only success toast is not real submission.
+- Keep provider credentials server-side, validate and bound all input, apply abuse protection/rate limits and provide accessible pending/success/failure states. Document setup and data handling.
+- Header: logo/name, core navigation, one Settings/Preferences button and one Contact action. Mobile navigation must remain usable and accessible.
+- Footer: identity, essential links, confirmed professional profiles, source link where appropriate, last-updated information and a compact motion control. Keep the optional console/easter egg out of the main content flow.
+
+### Locale and acceptance coverage
+
+- Keep English, German, French, Hindi and Marathi locale dictionaries complete for new UI text.
+- Preserve semantic HTML, keyboard operation, touch usability, focus visibility, WCAG AA contrast and reduced-motion behavior.
+- Test portrait phones, landscape phones, tablets/foldables, desktop and ultrawide layouts using the viewport matrix in docs/PORTFOLIO_HANDOFF.md.
+- Test the full combinations of four themes, three density presets and four presentation modes, plus motion preference and spacing changes.
+- Do not claim production-ready behavior until real build, browser, accessibility, performance and deployed-site checks have been run by the implementation agent.
+
