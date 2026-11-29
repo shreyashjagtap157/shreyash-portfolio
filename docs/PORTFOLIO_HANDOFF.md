@@ -224,3 +224,42 @@ Paste this when starting a new agent session:
 ---
 
 **Maintenance rule:** This document is a living continuation record. Update the status tables, commit/CI evidence, blockers and next steps whenever work progresses. Do not let a later agent treat an old checkbox or status as current without re-verification.
+## 12. Professional identity, hero introduction and visual asset
+
+- Use the canonical professional identity already defined in `src/data/profile.ts`: `NAME = Shreyash Satish Jagtap`, with the existing LinkedIn, GitHub, résumé and email constants. Do not create a competing identity record or use `shocked_warrior` as the professional name.
+- The repository contains `public/logo-profile.png` and `public/logo.svg`. The former is an existing profile/brand asset candidate. Before placing it in the hero, inspect its actual appearance, dimensions, crop, transparency and accessibility implications. Do not assume it is a portrait or suitable hero image based on its filename.
+- Treat the hero introduction as the visual introduction to the engineer: identity/name, concise positioning, location at city level only, evidence-backed domains, and a deliberate visual asset or interactive engineering explorer. The image must support the professional identity rather than compete with the message. If `logo-profile.png` is not a suitable introduction image, create a project-specific abstract engineering visual from verified concepts; do not fabricate a personal photograph or identity mark.
+- Preserve the current identity data source and avoid hardcoding duplicate names, URLs or contact details in new components. Keep phone details out of public output.
+- The existing hero already renders eyebrow, H1, reader-adapted introduction, domain chips, résumé/work CTAs, three stats and `HeroExplorer`. Refine this structure rather than rebuilding it blindly. Verify the provenance and current accuracy of all three stats before publication.
+
+## 13. Engineering methodology — permanent design requirement
+
+The engineering methodology is part of the portfolio's core design language and information architecture. It must be visibly integrated into the main experience and documented in `docs/DESIGN.md`; it is not merely an optional future widget or a decorative process graphic.
+
+Use the four-stage delivery loop as the canonical model:
+
+1. **Specify** — problem framing, constraints, explicit requirements, architecture decisions and testable acceptance criteria. Output: a reviewable specification and acceptance checklist.
+2. **Build** — implementation in bounded, reviewable milestones with traceable decisions and preserved repository history. Output: working implementation and focused commits.
+3. **Verify** — tests, static analysis, builds, security checks, CI, reproducibility and deployment/smoke evidence where applicable. Output: dated verification evidence with exact scope and result.
+4. **Report** — completed scope, current maturity, evidence, limitations, blockers and next actions. Output: an honest status record and continuation handoff.
+
+Design requirements:
+- Present the loop as a clear, responsive four-stage stepper or equivalent interactive sequence, with keyboard/touch access and a readable static fallback.
+- Each stage must explain its purpose, the work performed, and the concrete artifact/evidence that leaves the stage. Selecting a stage may reveal details, but the full sequence and meaning must remain understandable without interaction.
+- Connect each stage to real portfolio evidence: specifications and architecture docs; repository milestones/commits; tests and CI/build results; status/evidence registers and handoff documents. Do not display fabricated live progress or imply a live integration when the content is fixed.
+- Keep the methodology consistent across the hero introduction, the dedicated 'How I build' section, case-study structure and project maturity/evidence disclosures. Avoid repeating the same copy verbatim in every location; each presentation should serve its context.
+- The visual treatment should communicate a continuous feedback loop, not a simplistic claim that engineering is always strictly linear. Show that verification can send work back to specification/build when findings require correction.
+- Support Compact, Comfortable and Detailed density modes: Compact shows the four stages and concise outputs; Comfortable adds explanations and examples; Detailed exposes acceptance criteria, evidence, limitations and decision records. Never hide a stage or maturity/status.
+- Respect all four themes, five locales for interface labels, mobile/landscape/desktop layouts, keyboard navigation, visible focus, reduced motion and WCAG AA contrast.
+- Use only restrained transform/opacity/clip-path motion. Motion must be optional and must not carry information unavailable in the static state.
+
+Acceptance criteria:
+- [ ] All four stages appear in the main portfolio and are reachable from the main navigation/section flow.
+- [ ] Each stage has an explicit input/purpose and tangible output/evidence.
+- [ ] Verification includes failure/iteration paths, not only success.
+- [ ] Stage selection works with keyboard and touch; reduced-motion mode remains fully understandable.
+- [ ] Each stage links to real, current examples from the user's repositories or documentation.
+- [ ] The methodology remains consistent with case studies and the project evidence register.
+- [ ] Tests cover all themes, densities, supported locales and key responsive viewports.
+
+Future agents: treat this methodology as an approved design decision. You may improve its interaction and visual execution, but do not remove it, collapse it into generic 'work process' copy, or replace it with unsupported claims without explicit user direction.
