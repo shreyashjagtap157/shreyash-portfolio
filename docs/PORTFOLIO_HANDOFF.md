@@ -5,7 +5,7 @@
 **Last reconciled:** 2026-11-29 (Asia/Kolkata)  
 **Repository:** https://github.com/shreyashjagtap157/shreyash-portfolio  
 **Default branch:** `main`  
-**Verified HEAD before this documentation-only update:** `c614580319f33d89d169de3d9c49fba4b2296f9b` (`c614580`); reconcile live main before implementation.  
+**Last known application-code baseline:** `c614580319f33d89d169de3d9c49fba4b2296f9b` (`c614580`). Subsequent commits on main update documentation only: `f21b0d7` (expanded handoff), `55370ac` (design specification), and `ce0ad54` (README links). Reconcile live main before implementation.  
 **Latest inspected CI snapshot:** [Portfolio CI run 46280276606](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/46280276606) — production compilation and asset generation completed, but the final public-surface assertion failed because it still expected the old hero phrase `Engineering intelligent systems.`. No application fix was made in this session.
 
 ## 1. Mandatory instructions for the next agent
@@ -27,7 +27,10 @@ Latest commits, newest first:
 
 | Commit | Message | Meaning |
 |---|---|---|
-| `c614580` | Extend portfolio handoff for project and profile links | Latest HEAD before this documentation update; handoff additions only. |
+| `ce0ad54` | Link design specification and portfolio handoff | README discoverability update. |
+| `55370ac` | Align design specification with user portfolio requirements | Added latest settings, density, reading-mode, visual-direction, project, timeline, research and contact decisions. |
+| `f21b0d7` | Consolidate portfolio requirements and session handoff | Added complete latest user requirements, OS/portfolio references, asset-production guidance, next-agent sequence and session history. |
+| `c614580` | Extend portfolio handoff for project and profile links | Earlier handoff additions. |
 | `23b82a6` | Specify project navigation and semantic design system | Added project-detail navigation, profile-link and semantic token design requirements. |
 | `0cc1b7e` | Cement engineering methodology in portfolio design | Added professional identity and the approved Specify → Build → Verify → Report methodology to the design specification. |
 | `7c49a12` | Measure initial-route JavaScript against the bundle budget | Earlier implementation commit; establishes initial-route compressed-JavaScript budget measurement. |
@@ -576,4 +579,17 @@ The user asked this documentation session not to spend time fixing builds or che
 ### 15.17 Short prompt to start the next agent session
 
 > Continue work on the personal portfolio in https://github.com/shreyashjagtap157/shreyash-portfolio. Read docs/PORTFOLIO_HANDOFF.md and docs/DESIGN.md completely before changing code. These documents capture the prior implementation history, user decisions, rejected design direction, required behavior, outstanding issues and execution order. Reconcile the live repository before implementation. The user explicitly rejected the previous generated portfolio mockups; do not reuse or imitate them. Reference www.parthghayal.com only for information architecture and interaction patterns, and research genuine OS/desktop-environment showcases for authentic system imagery. Implement a modern semantic token-driven front end, Settings-based themes/density/spacing/reader modes/motion, professional identity and hero media, project detail navigation, the Specify → Build → Verify → Report methodology, reverse-chronological experience, attributable GitHub activity, confirmed professional profile links, real research publications when supplied, and a secure visitor contact form. Keep project claims evidence-based, preserve all five locales and four existing themes, test accessibility/responsiveness/performance, push small verified milestones to main, and update the handoff after each milestone. Do not invent personal facts, links, metrics, research papers or project maturity.
+
+
+
+## 16. Final documentation handoff update (2026-11-29)
+
+The latest documentation-only updates are now pushed to the remote main branch:
+- f21b0d7 — expanded docs/PORTFOLIO_HANDOFF.md with the latest user requirements and next-agent execution contract.
+- 55370ac — expanded docs/DESIGN.md to align the design specification with the new decisions.
+- ce0ad54 — updated README.md to direct future agents to read both documents before continuing.
+
+The current handoff and design specification are the continuation source of truth. Read them before implementation and reconcile against the live repository.
+
+No React/application code, assets, CI configuration, deployment configuration or production environment was changed as part of this final documentation-only update. The user explicitly asked this session not to spend time on workflow/build investigation or implementation; those tasks are delegated to the next agent.
 
