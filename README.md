@@ -37,7 +37,7 @@ npm run test:e2e:production
 npm run test:lighthouse
 ```
 
-`npm run build` also prerenders the homepage and enforces the compressed JavaScript budget. CI checks the repository history for oversized objects, runs the unit and browser suites, applies Lighthouse budgets, and deploys the verified `main` build to Cloudflare.
+`npm run build` also prerenders the homepage and enforces the 150 KiB compressed JavaScript budget for the initial route. CI checks the repository history for oversized objects, runs the unit and browser suites, applies Lighthouse budgets, and deploys the verified `main` build to Cloudflare.
 
 ## Architecture
 
