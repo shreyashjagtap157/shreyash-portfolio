@@ -6,6 +6,7 @@ interface ActivityKV {
 interface Env {
   ASSETS: AssetFetcher
   ACTIVITY_KV?: ActivityKV
+  GITHUB_TOKEN?: string
 }
 
 type Contribution = { date: string; level: number }
@@ -29,7 +30,7 @@ type ActivityPayload = {
 const USERNAME = 'shreyashjagtap157'
 const FRESH_CACHE_MS = 5 * 60 * 1000
 const REFRESH_COOLDOWN_MS = 60 * 1000
-const CACHE_RETENTION_SECONDS = 6 * 60 * 60
+const CACHE_RETENTION_SECONDS = 7 * 24 * 60 * 60
 const REFRESH_STATE_RETENTION_SECONDS = 60
 const KV_READ_CACHE_SECONDS = 30
 const ACTIVITY_PAYLOAD_KEY = 'github-activity:v1:last-successful'
@@ -59,32 +60,56 @@ function isCalendarDate(value: string): boolean {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
-export function parseContributions(source: string) {
-  const tags = source.match(/<[^>]+>/gi) ?? []
-  const days = new Map<string, number>()
-
-  for (const tag of tags) {
-    const classes = (attribute(tag, 'class') ?? '').split(/\s+/)
-    if (!classes.includes('ContributionCalendar-day')) continue
-
-    const date = attribute(tag, 'data-date')
-    const rawLevel = attribute(tag, 'data-level')
-    const level = rawLevel === null ? Number.NaN : Number(rawLevel)
-
-    if (date && isCalendarDate(date) &&
-      Number.isInteger(level) && level >= 0 && level <= 4) {
-      days.set(date, level)
+export function parseContributionCalendar(payload: unknown) {
+  if (!payload || typeof payload !== 'object') throw new Error('Invalid GitHub GraphQL response')
+  const response = payload as {
+    errors?: unknown[]
+    data?: {
+      user?: {
+        contributionsCollection?: {
+          contributionCalendar?: {
+            totalContributions?: number
+            weeks?: Array<{ contributionDays?: Array<{
+              date?: string
+              contributionCount?: number
+              contributionLevel?: string
+            }> }>
+          }
+        }
+      } | null
     }
   }
-
-  const heading = source.match(
-    /<h2\b[^>]*id="js-contribution-activity-description"[^>]*>([\s\S]*?)<\/h2>/i,
-  )
+  if (response.errors?.length) throw new Error('GitHub GraphQL returned errors')
+  const calendar = response.data?.user?.contributionsCollection?.contributionCalendar
+  if (!calendar || !Array.isArray(calendar.weeks)) throw new Error('GitHub GraphQL response omitted the contribution calendar')
+  const levels: Record<string, number> = {
+    NONE: 0,
+    FIRST_QUARTILE: 1,
+    SECOND_QUARTILE: 2,
+    THIRD_QUARTILE: 3,
+    FOURTH_QUARTILE: 4,
+  }
+  const days = new Map<string, number>()
+  for (const week of calendar.weeks) {
+    if (!Array.isArray(week.contributionDays)) continue
+    for (const day of week.contributionDays) {
+      const date = day.date
+      const level = day.contributionLevel
+      if (typeof date !== 'string' || !isCalendarDate(date) ||
+        typeof level !== 'string' || !Object.prototype.hasOwnProperty.call(levels, level) ||
+        !Number.isFinite(day.contributionCount) || (day.contributionCount ?? -1) < 0) continue
+      days.set(date, levels[level])
+    }
+  }
+  const total = calendar.totalContributions
+  const summary = Number.isInteger(total) && (total ?? -1) >= 0
+    ? String(total) + (total === 1 ? ' contribution in the last year' : ' contributions in the last year')
+    : ''
   return {
     contributions: [...days.entries()]
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([date, level]) => ({ date, level })),
-    summary: heading ? plainText(heading[1]) : '',
+    summary,
   }
 }
 
@@ -262,8 +287,18 @@ function isActivityPayload(value: unknown): value is ActivityPayload {
     Number.isFinite(Date.parse(payload.updatedAt))
 }
 
-function jsonResponse(payload: ActivityPayload, cacheControl = 'no-store'): Response {
-  return Response.json(payload, { headers: { 'Cache-Control': cacheControl } })
+const JSON_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+}
+function jsonResponse(payload: unknown, status = 200, extraHeaders: HeadersInit = {}): Response {
+  const headers = new Headers(JSON_SECURITY_HEADERS)
+  headers.set('Cache-Control', 'no-store')
+  new Headers(extraHeaders).forEach((value, key) => headers.set(key, value))
+  return Response.json(payload, { status, headers })
 }
 
 type ActivityUpstream = 'contributions' | 'public-events'
@@ -334,17 +369,11 @@ async function githubActivity(request: Request, env: Env): Promise<Response> {
           ? cachedPayload
           : { ...cachedPayload, partial: true, stale: true })
       }
-      return Response.json({
+      return jsonResponse({
         error: forceRefresh
           ? 'Manual refresh is temporarily rate-limited.'
           : 'GitHub activity is temporarily unavailable.',
-      }, {
-        status: forceRefresh ? 429 : 502,
-        headers: {
-          'Cache-Control': 'no-store',
-          'Retry-After': String(retryAfter),
-        },
-      })
+      }, forceRefresh ? 429 : 502, { 'Retry-After': String(retryAfter) })
     }
   }
 
@@ -363,10 +392,23 @@ async function githubActivity(request: Request, env: Env): Promise<Response> {
   const signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   const agent = 'shreyash-portfolio'
   const [calendarResult, eventsResult] = await Promise.allSettled([
-    fetch('https://github.com/users/' + USERNAME + '/contributions', {
-      headers: { 'User-Agent': agent, Accept: 'text/html' },
-      signal,
-    }),
+    env.GITHUB_TOKEN
+      ? fetch('https://api.github.com/graphql', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + env.GITHUB_TOKEN,
+            'Content-Type': 'application/json',
+            Accept: 'application/vnd.github+json',
+            'User-Agent': agent,
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+          body: JSON.stringify({
+            query: 'query PortfolioContributions($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount contributionLevel } } } } } }',
+            variables: { login: USERNAME },
+          }),
+          signal,
+        })
+      : Promise.reject(new Error('GITHUB_TOKEN secret is not configured')),
     fetch('https://github.com/' + USERNAME + '.atom', {
       headers: { 'User-Agent': agent, Accept: 'application/atom+xml' },
       signal,
@@ -385,7 +427,7 @@ async function githubActivity(request: Request, env: Env): Promise<Response> {
     logUpstreamFailure('contributions', 'response', { response: calendarResult.value })
   } else {
     try {
-      const parsed = parseContributions(await calendarResult.value.text())
+      const parsed = parseContributionCalendar(await calendarResult.value.json())
       if (parsed.contributions.length > 0) {
         contributions = parsed.contributions
         summary = parsed.summary
@@ -435,10 +477,7 @@ async function githubActivity(request: Request, env: Env): Promise<Response> {
 
   const partial = !calendarOk || !eventsOk
   if (partial && contributions.length === 0 && pushes.length === 0) {
-    return Response.json({ error: 'GitHub activity is temporarily unavailable.' }, {
-      status: 502,
-      headers: { 'Cache-Control': 'no-store' },
-    })
+    return jsonResponse({ error: 'GitHub activity is temporarily unavailable.' }, 502)
   }
 
   const payload: ActivityPayload = {
@@ -471,14 +510,12 @@ export default {
 
     if (url.pathname === '/api/github/activity') {
       if (request.method !== 'GET') {
-        return new Response('Method Not Allowed', {
-          status: 405,
-          headers: { Allow: 'GET', 'Cache-Control': 'no-store' },
-        })
+        return jsonResponse({ error: 'Method Not Allowed' }, 405, { Allow: 'GET' })
       }
       return githubActivity(request, env)
     }
 
+    if (url.pathname.startsWith('/api/')) return jsonResponse({ error: 'Not Found' }, 404)
     return env.ASSETS.fetch(request)
   },
 }

@@ -1,37 +1,42 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Projects } from './components/Projects'
 import { Approach, CaseStudy, Contact, Experience, Footer, Skills } from './components/Sections'
-import { GitHubActivity } from './components/GitHubActivity'
 import { type ReaderViewId } from './components/ReaderView'
-import { EasterEggConsole } from './components/EasterEggConsole'
 import { useI18n } from './i18n/I18nProvider'
+
+const GitHubActivity = lazy(() => import('./components/GitHubActivity').then(module => ({ default: module.GitHubActivity })))
+const EasterEggConsole = lazy(() => import('./components/EasterEggConsole').then(module => ({ default: module.EasterEggConsole })))
 
 const READER_VIEW_KEY = 'reader-view-v1'
 const READER_VIEWS: readonly ReaderViewId[] = ['balanced', 'overview', 'engineering', 'research']
 
-function initialReaderView(): ReaderViewId {
-  try {
-    const saved = localStorage.getItem(READER_VIEW_KEY)
-    if (saved && READER_VIEWS.includes(saved as ReaderViewId)) return saved as ReaderViewId
-  } catch {
-    // The reader remains fully usable when browser storage is unavailable.
-  }
-  return 'balanced'
-}
 
 export default function App() {
   const { t } = useI18n()
-  const [readerView, setReaderView] = useState<ReaderViewId>(initialReaderView)
+  // Keep server markup and the first hydration render identical; restore preferences afterwards.
+  const [readerView, setReaderView] = useState<ReaderViewId>('balanced')
+  const [preferenceRestored, setPreferenceRestored] = useState(false)
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(READER_VIEW_KEY)
+      if (saved && READER_VIEWS.includes(saved as ReaderViewId)) setReaderView(saved as ReaderViewId)
+    } catch {
+      // The reader remains fully usable when browser storage is unavailable.
+    }
+    setPreferenceRestored(true)
+  }, [])
+
+  useEffect(() => {
+    if (!preferenceRestored) return
     try {
       localStorage.setItem(READER_VIEW_KEY, readerView)
     } catch {
       // The selected view still applies for this page session.
     }
-  }, [readerView])
+  }, [readerView, preferenceRestored])
 
   const sections = readerView === 'overview'
     ? [
@@ -40,13 +45,13 @@ export default function App() {
         <Skills key="skills" />,
         <CaseStudy key="case-study" />,
         <Approach key="approach" />,
-        <GitHubActivity key="activity" />,
+        <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
       ]
     : readerView === 'engineering'
       ? [
           <Projects key="projects" />,
           <CaseStudy key="case-study" />,
-          <GitHubActivity key="activity" />,
+          <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
           <Skills key="skills" />,
           <Approach key="approach" />,
           <Experience key="experience" />,
@@ -58,15 +63,15 @@ export default function App() {
             <CaseStudy key="case-study" />,
             <Skills key="skills" />,
             <Experience key="experience" />,
-            <GitHubActivity key="activity" />,
+            <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
           ]
         : [
+            <Experience key="experience" />,
             <Projects key="projects" />,
             <CaseStudy key="case-study" />,
             <Skills key="skills" />,
             <Approach key="approach" />,
-            <GitHubActivity key="activity" />,
-            <Experience key="experience" />,
+            <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
           ]
 
   return (
@@ -76,7 +81,7 @@ export default function App() {
       <main id="main" className="container" data-reader-view={readerView}>
         <Hero readerView={readerView} />
         {sections}
-        <EasterEggConsole />
+        <Suspense fallback={null}><EasterEggConsole /></Suspense>
         <Contact />
       </main>
       <Footer />

@@ -219,33 +219,34 @@ test.describe('localized project case studies', () => {
 
 test.describe('localized contact links', () => {
   const locales = [
-    { locale:'en', linkedin:'LinkedIn — professional profile', linkedinDescription:'Career background, professional connections, and direct messaging.', github:'GitHub — shreyashjagtap157', githubDescription:'Source repositories, project history, code, and public contributions.', phone:'Phone', phoneDescription:'Direct telephone contact for relevant professional conversations.' },
-    { locale:'de', linkedin:'LinkedIn — berufliches Profil', linkedinDescription:'Beruflicher Werdegang, professionelle Kontakte und direkte Nachrichten.', github:'GitHub — shreyashjagtap157', githubDescription:'Quellcode-Repositories, Projektverlauf, Code und öffentliche Beiträge.', phone:'Telefon', phoneDescription:'Direkter telefonischer Kontakt für relevante berufliche Gespräche.' },
-    { locale:'fr', linkedin:'LinkedIn — profil professionnel', linkedinDescription:'Parcours professionnel, relations professionnelles et messages directs.', github:'GitHub — shreyashjagtap157', githubDescription:'Dépôts de code source, historique des projets, code et contributions publiques.', phone:'Téléphone', phoneDescription:'Contact téléphonique direct pour les échanges professionnels pertinents.' },
-    { locale:'hi', linkedin:'LinkedIn — पेशेवर प्रोफ़ाइल', linkedinDescription:'करियर की जानकारी, पेशेवर संपर्क और सीधे संदेश।', github:'GitHub — shreyashjagtap157', githubDescription:'सोर्स रिपॉज़िटरी, प्रोजेक्ट इतिहास, कोड और सार्वजनिक योगदान।', phone:'फ़ोन', phoneDescription:'प्रासंगिक पेशेवर बातचीत के लिए सीधे टेलीफ़ोन पर संपर्क करें।' },
-    { locale:'mr', linkedin:'LinkedIn — व्यावसायिक प्रोफाइल', linkedinDescription:'कारकिर्दीची माहिती, व्यावसायिक संपर्क आणि थेट संदेश.', github:'GitHub — shreyashjagtap157', githubDescription:'सोर्स रिपॉझिटरी, प्रकल्पाचा इतिहास, कोड आणि सार्वजनिक योगदान.', phone:'फोन', phoneDescription:'संबंधित व्यावसायिक चर्चांसाठी थेट दूरध्वनी संपर्क.' },
+    { locale:'en', linkedin:'LinkedIn — professional profile', linkedinDescription:'Career background, professional connections, and direct messaging.', github:'GitHub — shreyashjagtap157', githubDescription:'Source repositories, project history, code, and public contributions.' },
+    { locale:'de', linkedin:'LinkedIn — berufliches Profil', linkedinDescription:'Beruflicher Werdegang, professionelle Kontakte und direkte Nachrichten.', github:'GitHub — shreyashjagtap157', githubDescription:'Quellcode-Repositories, Projektverlauf, Code und öffentliche Beiträge.' },
+    { locale:'fr', linkedin:'LinkedIn — profil professionnel', linkedinDescription:'Parcours professionnel, relations professionnelles et messages directs.', github:'GitHub — shreyashjagtap157', githubDescription:'Dépôts de code source, historique des projets, code et contributions publiques.' },
+    { locale:'hi', linkedin:'LinkedIn — पेशेवर प्रोफ़ाइल', linkedinDescription:'करियर की जानकारी, पेशेवर संपर्क और सीधे संदेश।', github:'GitHub — shreyashjagtap157', githubDescription:'सोर्स रिपॉज़िटरी, प्रोजेक्ट इतिहास, कोड और सार्वजनिक योगदान।' },
+    { locale:'mr', linkedin:'LinkedIn — व्यावसायिक प्रोफाइल', linkedinDescription:'कारकिर्दीची माहिती, व्यावसायिक संपर्क आणि थेट संदेश.', github:'GitHub — shreyashjagtap157', githubDescription:'सोर्स रिपॉझिटरी, प्रकल्पाचा इतिहास, कोड आणि सार्वजनिक योगदान.' },
   ] as const
   for (const item of locales) {
-    test(`contact-link copy uses the ${item.locale} dictionary`, async ({ page }) => {
+    test(`contact links use the ${item.locale} dictionary without exposing a phone number`, async ({ page }) => {
       await page.addInitScript(locale => localStorage.setItem('lang', locale), item.locale)
       await page.goto('/')
       const links = page.locator('.contact-link-group')
+      await expect(links).toHaveCount(2)
       await expect(links.nth(0).getByRole('link')).toHaveText(item.linkedin)
       await expect(links.nth(0).locator('small')).toHaveText(item.linkedinDescription)
       await expect(links.nth(1).getByRole('link')).toHaveText(item.github)
       await expect(links.nth(1).locator('small')).toHaveText(item.githubDescription)
-      await expect(links.nth(2).getByRole('link')).toContainText(item.phone)
-      await expect(links.nth(2).locator('small')).toHaveText(item.phoneDescription)
+      await expect(page.locator('a[href="mailto:ssjagtap2016@gmail.com"]')).toHaveCount(1)
+      await expect(page.locator('a[href^="tel:"]')).toHaveCount(0)
+      await expect(page.locator('#contact')).not.toContainText(/80876|79022/)
     })
   }
 })
-
 
   test('primary navigation follows the selected reading path', async ({ page }) => {
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Primary navigation' })
     await expect(nav.getByRole('link')).toHaveText([
-      'About', 'Projects', 'Case study', 'Skills', 'GitHub activity', 'Experience', 'Contact',
+      'About', 'Experience', 'Projects', 'Case study', 'Skills', 'GitHub activity', 'Contact',
     ])
     await page.locator('.reader-view-options').getByRole('button', { name: 'Overview', exact: true }).click()
     await expect(nav.getByRole('link')).toHaveText([
@@ -313,6 +314,9 @@ test('case studies cover implemented and actively developed projects', async ({ 
   await page.goto('/')
 
   for (const project of projects) {
+    if (!['omni', 'nexus', 'kilo', 'helios', 'uep'].includes(project.id)) {
+      await page.locator('.more-projects summary').click()
+    }
     await page.locator(`a.project-title[href="#project/${project.id}"]`).click()
     const detail = page.locator('#project-detail')
     await expect(detail.getByRole('heading', { name: project.name, exact: true })).toBeVisible()
@@ -380,7 +384,7 @@ test.describe('Cloudflare-backed GitHub activity', () => {
     await page.locator('#activity').scrollIntoViewIfNeeded()
     await expect(page.getByText('42 contributions in the last year')).toBeVisible()
     await expect(page.getByText('Tighten compiler qualification checks')).toBeVisible()
-    await expect(page.getByText('shreyashjagtap157/Omni---New')).toBeVisible()
+    await expect(page.getByText('shreyashjagtap157/Omni')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Open commit' })).toHaveAttribute(
       'href',
       'https://github.com/shreyashjagtap157/Omni---New/commit/0123456789abcdef0123456789abcdef01234567',
@@ -446,6 +450,9 @@ test.describe('audience-adaptive reader views', () => {
       await expect(page.locator('#' + id)).toHaveCount(1)
     }
     await expect(page.locator('.project-card')).toHaveCount(14)
+    await expect(page.locator('.featured-projects .project-card')).toHaveCount(5)
+    await expect(page.locator('.more-projects .project-card')).toHaveCount(9)
+    await expect(page.locator('.more-projects')).not.toHaveAttribute('open', '')
   })
 
   test('overview puts experience and education before selected work', async ({ page }) => {

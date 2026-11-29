@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
-import { RESUME, EMAIL, LINKEDIN, GITHUB, NAME, PHONE_DISPLAY, PHONE_HREF } from '../data/profile'
+import { RESUME, EMAIL, LINKEDIN, GITHUB, NAME } from '../data/profile'
 import { useI18n } from '../i18n/I18nProvider'
 
 export function CaseStudy() {
@@ -114,7 +114,6 @@ export function Contact() {
           <p>{t('contact_intro')}</p>
           <div className="contact-link-group"><a className="contact-external" href={LINKEDIN} target="_blank" rel="noopener noreferrer">{t('contact_linkedin_label')}</a><small>{t('contact_linkedin_description')}</small></div>
           <div className="contact-link-group"><a className="contact-external" href={GITHUB} target="_blank" rel="noopener noreferrer">{t('contact_github_label')}</a><small>{t('contact_github_description')}</small></div>
-          <div className="contact-link-group"><a href={PHONE_HREF}>{t('contact_phone_label')} — {PHONE_DISPLAY}</a><small>{t('contact_phone_description')}</small></div>
         </div>
       </div>
     </Section>

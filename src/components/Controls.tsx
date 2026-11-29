@@ -2,13 +2,13 @@ import { useMemo } from 'react'
 import { Dropdown, type Option } from './Dropdown'
 import { useI18n } from '../i18n/I18nProvider'
 import { usePrefs, THEMES, DENSITIES, type Density, type ThemeId } from '../theme/PrefsProvider'
-import { ALL_CODES, BUILTIN, nativeName } from '../i18n/languages'
+import { ALL_CODES, isBuiltin, nativeName } from '../i18n/languages'
 
 export function Controls() {
   const { t, lang, setLang } = useI18n()
   const { theme, density, setTheme, setDensity } = usePrefs()
   const languages = useMemo<Option[]>(() => ALL_CODES.map(code => ({
-    value: code, label: nativeName(code), hint: BUILTIN[code] ? t('l_built') : t('l_mt'),
+    value: code, label: nativeName(code), hint: isBuiltin(code) ? t('l_built') : t('l_mt'),
   })), [t])
   const densities = useMemo<Option[]>(() => DENSITIES.map(item => ({
     value: item, label: t('dens_' + item),

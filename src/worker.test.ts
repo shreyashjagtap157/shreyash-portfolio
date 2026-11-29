@@ -3,51 +3,58 @@ import activityWorker, {
   isCacheFresh,
   isRefreshThrottled,
   parseAtomPushes,
-  parseContributions,
+  parseContributionCalendar,
   parsePushes,
   refreshRetryAfterSeconds,
   resolveActivityUpdatedAt,
 } from './worker'
 
+function graphCalendar(days = [{ date: '2026-11-09', contributionCount: 3, contributionLevel: 'SECOND_QUARTILE' }], total = 3) {
+  return {
+    data: {
+      user: {
+        contributionsCollection: {
+          contributionCalendar: {
+            totalContributions: total,
+            weeks: [{ contributionDays: days }],
+          },
+        },
+      },
+    },
+  }
+}
+
 describe('GitHub activity normalization', () => {
-  it('extracts valid dated contribution cells and the profile summary', () => {
-    const html = [
-      '<h2 id="js-contribution-activity-description">12 contributions in the last year</h2>',
-      '<td class="ContributionCalendar-day" data-date="2026-11-02" data-level="4"></td>',
-      '<td class="ContributionCalendar-day" data-date="2026-11-01" data-level="0"></td>',
-      '<td class="ContributionCalendar-day" data-date="2026-02-30" data-level="2"></td>',
-      '<td class="ContributionCalendar-day" data-date="invalid" data-level="2"></td>',
-      '<td class="ContributionCalendar-day" data-date="2026-11-03"></td>',
-      '<td class="not-a-calendar-day" data-date="2026-11-04" data-level="1"></td>',
-    ].join('')
-    expect(parseContributions(html)).toEqual({
+  it('normalizes GraphQL contribution days and the annual contribution summary', () => {
+    const payload = graphCalendar([
+      { date: '2026-11-02', contributionCount: 8, contributionLevel: 'FOURTH_QUARTILE' },
+      { date: '2026-11-01', contributionCount: 1, contributionLevel: 'FIRST_QUARTILE' },
+      { date: '2026-02-30', contributionCount: 2, contributionLevel: 'SECOND_QUARTILE' },
+      { date: 'invalid', contributionCount: 2, contributionLevel: 'SECOND_QUARTILE' },
+      { date: '2026-11-03', contributionCount: 0, contributionLevel: 'NONE' },
+      { date: '2026-11-04', contributionCount: 1, contributionLevel: 'UNKNOWN' },
+    ], 12)
+    expect(parseContributionCalendar(payload)).toEqual({
       summary: '12 contributions in the last year',
       contributions: [
-        { date: '2026-11-01', level: 0 },
+        { date: '2026-11-01', level: 1 },
         { date: '2026-11-02', level: 4 },
+        { date: '2026-11-03', level: 0 },
       ],
     })
   })
 
-  it('extracts calendar days from non-table HTML elements as well as table cells', () => {
-    const html = [
-      '<rect class="ContributionCalendar-day" data-date="2026-11-05" data-level="2"></rect>',
-      '<tool-tip class="ContributionCalendar-day" data-date="2026-11-06" data-level="4"></tool-tip>',
-      '<span class="not-a-calendar-day" data-date="2026-11-07" data-level="3"></span>',
-    ].join('')
-    expect(parseContributions(html).contributions).toEqual([
-      { date: '2026-11-05', level: 2 },
-      { date: '2026-11-06', level: 4 },
+  it('deduplicates repeated contribution dates and rejects malformed GraphQL data', () => {
+    const payload = graphCalendar([
+      { date: '2026-11-01', contributionCount: 1, contributionLevel: 'FIRST_QUARTILE' },
+      { date: '2026-11-01', contributionCount: 7, contributionLevel: 'THIRD_QUARTILE' },
+      { date: '2026-11-02', contributionCount: -1, contributionLevel: 'SECOND_QUARTILE' },
+    ], 8)
+    expect(parseContributionCalendar(payload).contributions).toEqual([
+      { date: '2026-11-01', level: 3 },
     ])
-  })
-
-  it('deduplicates repeated dates and rejects levels outside GitHub calendar bounds', () => {
-    const html = [
-      '<td class="ContributionCalendar-day" data-date="2026-11-01" data-level="1"></td>',
-      '<td class="ContributionCalendar-day" data-date="2026-11-01" data-level="3"></td>',
-      '<td class="ContributionCalendar-day" data-date="2026-11-02" data-level="9"></td>',
-    ].join('')
-    expect(parseContributions(html).contributions).toEqual([{ date: '2026-11-01', level: 3 }])
+    expect(() => parseContributionCalendar({ errors: [{ message: 'denied' }] })).toThrow('GraphQL returned errors')
+    expect(() => parseContributionCalendar({ data: { user: null } })).toThrow('omitted the contribution calendar')
   })
 
   it('keeps only safe public PushEvents and constructs validated commit links', () => {
@@ -365,7 +372,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv, ACTIVITY_KV: kv },
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, GITHUB_TOKEN: 'test-token' },
       )
       expect(response.status).toBe(200)
       expect(await response.json()).toEqual(payload)
@@ -380,12 +387,11 @@ describe('GitHub activity KV persistence', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const target = String(input)
-      if (target.includes('/contributions')) {
-        return new Response(
-          '<h2 id="js-contribution-activity-description">3 contributions in the last year</h2>' +
-          '<td class="ContributionCalendar-day" data-date="2026-11-09" data-level="2"></td>',
-          { status: 200, headers: { 'Content-Type': 'text/html' } },
-        )
+      if (target === 'https://api.github.com/graphql') {
+        return new Response(JSON.stringify(graphCalendar()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       }
       return new Response('private upstream response detail', {
         status: 403,
@@ -400,7 +406,7 @@ describe('GitHub activity KV persistence', () => {
     try {
       const response = await activityWorker.fetch(
         new Request('https://portfolio.test/api/github/activity'),
-        { ASSETS: assetEnv },
+        { ASSETS: assetEnv, GITHUB_TOKEN: 'test-token' },
       )
       const body = await response.json() as { partial: boolean; stale: boolean; pushes: unknown[] }
       expect(response.status).toBe(200)
@@ -430,12 +436,11 @@ describe('GitHub activity KV persistence', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const target = String(input)
-      if (target.includes('/contributions')) {
-        return new Response(
-          '<h2 id="js-contribution-activity-description">3 contributions in the last year</h2>' +
-          '<td class="ContributionCalendar-day" data-date="2026-11-09" data-level="2"></td>',
-          { status: 200, headers: { 'Content-Type': 'text/html' } },
-        )
+      if (target === 'https://api.github.com/graphql') {
+        return new Response(JSON.stringify(graphCalendar()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       }
       return new Response('not-an-Atom-feed private body', {
         status: 200,
@@ -472,12 +477,11 @@ describe('GitHub activity KV persistence', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const target = String(input)
-      if (target.includes('/contributions')) {
-        return new Response(
-          '<h2 id="js-contribution-activity-description">3 contributions in the last year</h2>' +
-          '<td class="ContributionCalendar-day" data-date="2026-11-09" data-level="2"></td>',
-          { status: 200, headers: { 'Content-Type': 'text/html' } },
-        )
+      if (target === 'https://api.github.com/graphql') {
+        return new Response(JSON.stringify(graphCalendar()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       }
       throw new TypeError('upstream connection failed')
     }) as typeof fetch
@@ -528,12 +532,11 @@ describe('GitHub activity KV persistence', () => {
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const target = String(input)
       requests.push(target)
-      if (target.includes('/contributions')) {
-        return new Response(
-          '<h2 id="js-contribution-activity-description">3 contributions in the last year</h2>' +
-          '<td class="ContributionCalendar-day" data-date="2026-11-09" data-level="2"></td>',
-          { status: 200, headers: { 'Content-Type': 'text/html' } },
-        )
+      if (target === 'https://api.github.com/graphql') {
+        return new Response(JSON.stringify(graphCalendar()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       }
       if (target === 'https://github.com/shreyashjagtap157.atom') {
         return new Response(atomFeed, { status: 200, headers: { 'Content-Type': 'application/atom+xml' } })
@@ -581,12 +584,11 @@ describe('GitHub activity KV persistence', () => {
     const originalFetch = globalThis.fetch
     globalThis.fetch = (async (input: RequestInfo | URL) => {
       const target = String(input)
-      if (target.includes('/contributions')) {
-        return new Response(
-          '<h2 id="js-contribution-activity-description">3 contributions in the last year</h2>' +
-          '<td class="ContributionCalendar-day" data-date="2026-11-07" data-level="2"></td>',
-          { status: 200, headers: { 'Content-Type': 'text/html' } },
-        )
+      if (target === 'https://api.github.com/graphql') {
+        return new Response(JSON.stringify(graphCalendar()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       }
       return new Response(
         '<feed xmlns="http://www.w3.org/2005/Atom"><id>tag:github.com,2008:/shreyashjagtap157</id></feed>',
@@ -605,7 +607,7 @@ describe('GitHub activity KV persistence', () => {
         stale: boolean
       }
       expect(response.status).toBe(200)
-      expect(body.contributions).toEqual([{ date: '2026-11-07', level: 2 }])
+      expect(body.contributions).toEqual([{ date: '2026-11-09', level: 2 }])
       expect(body.partial).toBe(false)
       expect(body.stale).toBe(false)
       expect(writes).toHaveLength(2)
@@ -614,7 +616,7 @@ describe('GitHub activity KV persistence', () => {
         expirationTtl: 60,
       })
       expect(writes[1].key).toBe('github-activity:v1:last-successful')
-      expect(writes[1].expirationTtl).toBe(6 * 60 * 60)
+      expect(writes[1].expirationTtl).toBe(7 * 24 * 60 * 60)
       expect(JSON.parse(writes[1].value).summary).toBe('3 contributions in the last year')
     } finally {
       globalThis.fetch = originalFetch
@@ -661,6 +663,42 @@ describe('GitHub activity KV persistence', () => {
       expect(writes).toEqual(['github-activity:v1:last-refresh-attempt'])
       expect(values.get('github-activity:v1:last-refresh-attempt')).toBeDefined()
       expect(values.get('github-activity:v1:last-successful')).toBe(JSON.stringify(previous))
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+})
+
+
+describe('Worker API routing and response security', () => {
+  it('returns a secured JSON 404 for unknown API paths instead of the SPA document', async () => {
+    const response = await activityWorker.fetch(
+      new Request('https://portfolio.test/api/not-a-route'),
+      { ASSETS: { fetch: async () => new Response('<html>SPA</html>') } },
+    )
+    expect(response.status).toBe(404)
+    expect(response.headers.get('Content-Type')).toContain('application/json')
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY')
+    expect(response.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')
+    expect(await response.json()).toEqual({ error: 'Not Found' })
+  })
+
+  it('adds security headers to activity JSON and reports missing GraphQL credentials safely', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = (async () => new Response('<feed xmlns="http://www.w3.org/2005/Atom"></feed>', {
+      status: 200,
+      headers: { 'Content-Type': 'application/atom+xml' },
+    })) as typeof fetch
+    try {
+      const response = await activityWorker.fetch(
+        new Request('https://portfolio.test/api/github/activity'),
+        { ASSETS: { fetch: async () => new Response('asset') } },
+      )
+      expect(response.status).toBe(502)
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+      expect(response.headers.get('X-Frame-Options')).toBe('DENY')
+      expect(response.headers.get('Permissions-Policy')).toBe('camera=(), microphone=(), geolocation=()')
     } finally {
       globalThis.fetch = originalFetch
     }

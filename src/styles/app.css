@@ -558,3 +558,16 @@ img,svg,video,canvas{max-width:100%}
   .reader-view-compact .reader-view-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .reader-view-compact .reader-view-option{width:100%}
 }
+
+
+/* Keep the long-tail portfolio discoverable without letting it dominate first-pass scanning. */
+.more-projects{margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1rem}
+.more-projects>summary{display:flex;align-items:center;gap:.6rem;min-height:2.8rem;cursor:pointer;color:var(--fg);font-weight:700;list-style:none}
+.more-projects>summary::-webkit-details-marker{display:none}
+.more-projects>summary::before{content:'+';display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border:1px solid var(--line);border-radius:50%;color:var(--ac);font-family:var(--m)}
+.more-projects[open]>summary::before{content:'−'}
+.more-projects>summary span{color:var(--mut);font-weight:500;font-family:var(--m);font-size:.85em}
+.more-projects>.grid{margin-top:1rem}
+.project-proof{display:grid;gap:.35rem;margin:.8rem 0;padding:.7rem .8rem;border-left:2px solid var(--ac);background:color-mix(in srgb,var(--card) 78%,transparent);font-size:.88em;line-height:1.5}
+.project-proof p{margin:0}
+.project-proof strong{color:var(--ac)}

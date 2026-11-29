@@ -203,8 +203,6 @@
   "contact_linkedin_description": "Career background, professional connections, and direct messaging.",
   "contact_github_label": "GitHub — shreyashjagtap157",
   "contact_github_description": "Source repositories, project history, code, and public contributions.",
-  "contact_phone_label": "Phone",
-  "contact_phone_description": "Direct telephone contact for relevant professional conversations.",
   "case_mosaic_name": "Mosaic-µ — byte-exact tokenization",
   "case_mosaic_intro": "Mosaic is a substantial tokenizer and token-processing runtime candidate built around exact source-byte preservation. Its native C runtime, Rust workspace and Python binding cover deterministic tokenization, Unicode-aware projections, streaming and incremental processing; full cross-platform release qualification remains blocked.",
   "case_mosaic_1h": "Source bytes remain authoritative",
@@ -256,5 +254,18 @@
   "reader_hero_research": "Explore how I approach difficult problems: explicit assumptions, specifications, design alternatives, executable prototypes, and open research questions. Concepts are clearly separated from implemented systems.",
   "console_sudo": "Permission denied: this portfolio grants no elevated privileges. Every capability needs an explicit scope.",
   "console_42": "42. The acceptance criteria still need to be written.",
-  "console_constellation": "A conceptual constellation, not a dependency graph: Omni explores language and compiler foundations; Mosaic explores byte-exact tokenization; NexusAgent and the Kilo fork explore agent workflows; UEP develops a multi-tenant education platform; Helios remains symbolic-computing research."
+  "console_constellation": "A conceptual constellation, not a dependency graph: Omni explores language and compiler foundations; Mosaic explores byte-exact tokenization; NexusAgent and the Kilo fork explore agent workflows; UEP develops a multi-tenant education platform; Helios remains symbolic-computing research.",
+  "more_projects": "More projects",
+  "problem_label": "Problem",
+  "result_label": "Result",
+  "proof_omni_problem": "How can one language specification stay authoritative across compiler stages?",
+  "proof_omni_result": "Edition 1 is normative; 567 registry rules span 44 domains.",
+  "proof_nexus_problem": "Agent work fragments without specialist roles and shared coordination.",
+  "proof_nexus_result": "An unreleased alpha implements specialist teams, MCP tools, and provider routing.",
+  "proof_kilo_problem": "Agent swarms need bounded dispatch and evidence, not just role labels.",
+  "proof_kilo_result": "Fork-specific swarm code is present; M3 remains under qualification.",
+  "proof_helios_problem": "Decision authority should not depend on opaque neural state.",
+  "proof_helios_result": "A specification defines deterministic symbolic reasoning; no runtime is claimed.",
+  "proof_uep_problem": "Education workflows cross tenant identity, academics, schedules, and assessment.",
+  "proof_uep_result": "An active Java/Spring Boot and React platform; production qualification remains open."
 }

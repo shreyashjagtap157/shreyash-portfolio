@@ -1,9 +1,11 @@
+import os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
-O="public/Shreyash_Satish_Jagtap_Resume.pdf"
+O="dist/Shreyash_Satish_Jagtap_Resume.pdf"
+os.makedirs("dist", exist_ok=True)
 d=SimpleDocTemplate(O,pagesize=A4,leftMargin=15*mm,rightMargin=15*mm,topMargin=11*mm,bottomMargin=10*mm,title="Shreyash Satish Jagtap - Resume",author="Shreyash Satish Jagtap")
 ink=colors.HexColor("#0d2a57")
 N=ParagraphStyle("n",fontName="Helvetica-Bold",fontSize=21,leading=24,textColor=ink)
@@ -18,7 +20,7 @@ def bl(t): return Paragraph(t,L,bulletText="\u2022")
 def pj(n,t,x): return bl(f"<b>{n}</b> ({t}): {x}")
 s=[Paragraph("Shreyash Satish Jagtap",N),
 Paragraph("Backend and AI Systems Developer",H),
-Paragraph("Pune, Maharashtra, India | +91 80876 79022 | ssjagtap2016@gmail.com",H),
+Paragraph("Pune, Maharashtra, India | ssjagtap2016@gmail.com",H),
 Paragraph("LinkedIn: linkedin.com/in/shreyash-jagtap-48a359356 | GitHub: github.com/shreyashjagtap157",H)]
 s+=sec("Summary")+[Paragraph("Backend and full-stack developer building Django and Java services and AI-integrated systems. Independent work spans a Rust programming language (Omni), a local-first multi-agent platform (NexusAgent), an education platform (UEP) and systems and AI research projects. Targeting AI-integrated backend, agentic AI and developer-tools roles.",B)]
 s+=sec("Experience")+[job("Java Full Stack Developer with Generative AI (Intern)","Puneri Pattern Pvt. Ltd., Pune | 17 Jun 2026 - Present"),

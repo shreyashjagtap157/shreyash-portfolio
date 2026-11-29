@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ALL_CODES, BUILTIN, EN, RTL, baseCode, type Dict } from './languages'
+import { ALL_CODES, EN, RTL, baseCode, isBuiltin, loadBuiltin, type Dict } from './languages'
 import { cached, machineAvailability, machineTranslate, machineSupported } from './translator'
 
 export type MtState = 'idle' | 'busy' | 'ok' | 'none'
@@ -11,30 +11,35 @@ export const useI18n = (): Ctx => {
   return value
 }
 
+const preferredLanguages = (): readonly string[] => typeof navigator === 'undefined' ? ['en'] : (navigator.languages?.length ? navigator.languages : [navigator.language])
+
 const stored = (): string | null => {
   try { return localStorage.getItem('lang') } catch { return null }
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<string>(() => {
-    const saved = stored()
-    if (saved && ALL_CODES.includes(saved)) return saved
-    for (const locale of navigator.languages ?? [navigator.language]) {
-      const base = baseCode(locale)
-      if (BUILTIN[base]) return base
-    }
-    return 'en'
-  })
-  const [dict, setDict] = useState<Dict>(BUILTIN[lang] ?? EN)
+  // Stable server and first-client state; preferences are restored after hydration.
+  const [lang, setLangState] = useState<string>('en')
+  const [dict, setDict] = useState<Dict>(EN)
   const [mt, setMt] = useState<MtState>('idle')
   const sequence = useRef(0)
   const userSelectedLanguage = useRef(false)
 
   const apply = useCallback(async (locale: string) => {
     const request = ++sequence.current
-    if (BUILTIN[locale]) {
-      setDict(BUILTIN[locale])
-      setMt('idle')
+    if (isBuiltin(locale)) {
+      try {
+        const loaded = await loadBuiltin(locale)
+        if (request === sequence.current) {
+          setDict(loaded)
+          setMt('idle')
+        }
+      } catch {
+        if (request === sequence.current) {
+          setDict(EN)
+          setMt('none')
+        }
+      }
       return
     }
     const hit = cached(locale)
@@ -63,15 +68,33 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  useEffect(() => {
+    const saved = stored()
+    if (saved && ALL_CODES.includes(saved)) {
+      setLangState(saved)
+      return
+    }
+    for (const locale of preferredLanguages()) {
+      const base = baseCode(locale)
+      if (isBuiltin(base)) {
+        setLangState(base)
+        return
+      }
+    }
+  }, [])
+
   useEffect(() => { void apply(lang) }, [lang, apply])
   useEffect(() => {
+    if (lang === 'hi' || lang === 'mr') {
+      void import('@fontsource/noto-sans-devanagari/devanagari-400.css').catch(() => undefined)
+    }
     document.documentElement.lang = lang
     document.documentElement.dir = RTL.has(lang) ? 'rtl' : 'ltr'
   }, [lang])
   useEffect(() => {
     if (stored()) return
-    const preferred = baseCode((navigator.languages ?? [navigator.language])[0] ?? 'en')
-    if (!BUILTIN[preferred] && ALL_CODES.includes(preferred)) {
+    const preferred = baseCode(preferredLanguages()[0] ?? 'en')
+    if (!isBuiltin(preferred) && ALL_CODES.includes(preferred)) {
       void machineAvailability(preferred).then(availability => {
         if (availability === 'available' && !userSelectedLanguage.current) {
           setLangState(current => current === 'en' && !stored() ? preferred : current)
@@ -87,6 +110,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem('lang', locale) } catch { /* storage may be unavailable */ }
   }, [])
   const t = useCallback((key: string) => dict[key] ?? EN[key] ?? key, [dict])
-  const value = useMemo<Ctx>(() => ({ lang, setLang, t, mt, machine: !BUILTIN[lang] }), [lang, setLang, t, mt])
+  const value = useMemo<Ctx>(() => ({ lang, setLang, t, mt, machine: !isBuiltin(lang) }), [lang, setLang, t, mt])
   return <C.Provider value={value}>{children}</C.Provider>
 }

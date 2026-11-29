@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "npm run build && wrangler dev --port 8787",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build",
-    "build:single": "tsc --noEmit && vite build --config vite.single.config.ts",
+    "build": "tsc --noEmit && vite build && node tools/prerender.mjs && node tools/render-og-image.mjs && node tools/render-readme-screenshot.mjs && python3 tools/resume.py && node tools/check-bundle-size.mjs && node tools/check-public-surface.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "test": "npm run test:unit",
@@ -15,19 +14,20 @@
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run test:unit && npm run build",
     "dev:ui": "vite",
-    "test:e2e:production": "playwright test --config=playwright.production.config.ts"
+    "test:e2e:production": "playwright test --config=playwright.production.config.ts",
+    "prebuild": "node tools/prepare-assets.mjs",
+    "predev:ui": "node tools/prepare-assets.mjs",
+    "test:lighthouse": "npx --yes @lhci/cli@0.16.1 autorun",
+    "audit:history": "node tools/audit-git-history.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@fontsource/ibm-plex-mono": "^5.0.0",
-    "@fontsource/ibm-plex-sans": "^5.0.0",
     "@fontsource/jetbrains-mono": "^5.0.0",
     "@fontsource/manrope": "^5.0.0",
     "@fontsource/noto-sans-devanagari": "^5.0.0",
-    "@fontsource/sora": "^5.0.0",
     "@playwright/test": "^1.64.1",
     "@types/node": "^26.6.5",
     "@types/react": "^19.0.0",
@@ -37,7 +37,6 @@
     "playwright": "^1.64.1",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
-    "vite-plugin-singlefile": "^2.0.0",
     "vitest": "^5.0.5",
     "wrangler": "^4.0.0"
   }

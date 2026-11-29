@@ -1,8 +1,6 @@
 name: Portfolio production browser smoke
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
   schedule:
     # 08:30 Asia/Kolkata every Monday, ahead of the weekly evidence review.

@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
 import { PROJECTS, REPO_BASE, type Category, type Project } from '../data/projects'
-import { PROJECT_DETAIL_KEYS } from '../data/projectDetails'
 import { Section } from './Section'
+import { ProjectVisual } from './ProjectVisual'
+
+const ProjectDetail = lazy(() => import('./ProjectDetail').then(module => ({ default: module.ProjectDetail })))
+const FEATURED_PROJECT_IDS = new Set(['omni', 'nexus', 'kilo', 'helios', 'uep'])
 
 const CATEGORY_GROUPS: { value: Category; label: string; detail: string }[] = [
   { value: 'sys', label: 'f_sys', detail: 'f_sys_detail' },
@@ -54,12 +57,14 @@ export function Projects() {
     return (
       <Section id="work" title={t('w_h')} lead={t('w_l')}>
         <a href="#work" className="btn ghost back-link">{t('b_all')}</a>
-        <ProjectDetail project={selectedProject} />
+        <Suspense fallback={<p role="status">Loading project detail…</p>}><ProjectDetail project={selectedProject} /></Suspense>
       </Section>
     )
   }
 
   const shown = PROJECTS.filter(project => filter === 'all' || project.cat === filter)
+  const featured = shown.filter(project => FEATURED_PROJECT_IDS.has(project.id))
+  const more = shown.filter(project => !FEATURED_PROJECT_IDS.has(project.id))
 
   return (
     <Section id="work" title={t('w_h')} lead={t('w_l')}>
@@ -88,11 +93,17 @@ export function Projects() {
           {t('f_all')} · {PROJECTS.length}
         </button>
       </div>
-      <div className="grid">
-        {shown.map(project => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
+      <div className="grid featured-projects">
+        {featured.map(project => <ProjectCard key={project.id} project={project} />)}
       </div>
+      {more.length > 0 && (
+        <details className="more-projects">
+          <summary>{t('more_projects')} <span>({more.length})</span></summary>
+          <div className="grid">
+            {more.map(project => <ProjectCard key={project.id} project={project} />)}
+          </div>
+        </details>
+      )}
     </Section>
   )
 }
@@ -107,6 +118,12 @@ function ProjectCard({ project }: { project: Project }) {
         <span className="tag s">{t('st_' + project.status)}</span>
       </header>
       <p className="desc">{t('p_' + project.id)}</p>
+      {FEATURED_PROJECT_IDS.has(project.id) && (
+        <div className="project-proof">
+          <p><strong>{t('problem_label')}:</strong> {t('proof_' + project.id + '_problem')}</p>
+          <p><strong>{t('result_label')}:</strong> {t('proof_' + project.id + '_result')}</p>
+        </div>
+      )}
       <p className="tags" translate="no">
         {project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}
       </p>
@@ -117,48 +134,3 @@ function ProjectCard({ project }: { project: Project }) {
   )
 }
 
-function ProjectVisual({ project }: { project: Project }) {
-  const { t } = useI18n()
-  const categoryNumber = project.cat === 'sys' ? '01' : project.cat === 'ai' ? '02' : '03'
-  const categoryLabel = t('visual_' + project.cat)
-  const nodes: number[][] = project.id === 'omni' ? [[35,72],[105,72],[175,72],[245,72]] :
-    project.id === 'helios' ? [[140,42],[75,105],[140,105],[205,105],[140,168]] :
-    project.id === 'nexus' || project.id === 'kilo' ? [[140,95],[45,45],[45,145],[235,45],[235,145]] :
-    project.id === 'uep' ? [[45,45],[140,45],[235,45],[45,145],[140,145],[235,145]] :
-    project.id === 'tensor' ? [[55,95],[105,55],[175,55],[225,95],[175,135],[105,135]] :
-    project.id === 'iot' || project.id === 'acts' ? [[55,45],[140,35],[225,45],[75,145],[205,145]] :
-    [[45,55],[140,35],[235,55],[75,145],[205,145]]
-  const edges: number[][] = project.id === 'omni' ? [[0,1],[1,2],[2,3]] :
-    project.id === 'tensor' ? [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,4],[2,5]] :
-    nodes.slice(1).map((_, index) => [0,index+1])
-  return (
-    <div className={`project-visual visual-${project.cat} visual-${project.id}`} role="img" aria-label={project.name + ' conceptual architecture illustration'}>
-      <span className="visual-label">{categoryNumber} / {categoryLabel}</span>
-      <svg className="project-diagram" viewBox="0 0 280 190" aria-hidden="true">
-        <g className="diagram-lines">{edges.map(([from,to], index) => <line key={index} x1={nodes[from][0]} y1={nodes[from][1]} x2={nodes[to][0]} y2={nodes[to][1]} />)}</g>
-        {nodes.map(([x,y], index) => <g key={index} className={index === 0 ? 'diagram-node primary' : 'diagram-node'}><circle cx={x} cy={y} r={index === 0 ? 17 : 11} /><circle cx={x} cy={y} r="3" className="diagram-core" /></g>)}
-        {project.id === 'omni' && <g className="diagram-captions"><text x="35" y="108">lex</text><text x="105" y="108">parse</text><text x="175" y="108">IR</text><text x="245" y="108">code</text></g>}
-      </svg>
-      <small>{project.tags.slice(0, 3).join(' · ')}</small>
-    </div>
-  )
-}
-
-function ProjectDetail({ project }: { project: Project }) {
-  const { t } = useI18n()
-  const detailKey = PROJECT_DETAIL_KEYS[project.id]
-  return (
-    <article id="project-detail" className="project-detail-card" tabIndex={-1} aria-labelledby="project-detail-title">
-      <div className="project-detail-copy">
-        <p className="eyebrow">{t('project_snapshot')}</p>
-        <h3 id="project-detail-title" translate="no">{project.name}</h3>
-        <p className="desc">{t('p_' + project.id)}</p>
-        {detailKey && <p className="project-detail-note">{t(detailKey)}</p>}
-        <p className="project-detail-status"><strong>{t('project_status')}:</strong> {t('st_' + project.status)}</p>
-        <div className="tags" translate="no">{project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}</div>
-        <a className="btn" href={REPO_BASE + project.repo} target="_blank" rel="noopener noreferrer">{t('repo')} ↗</a>
-      </div>
-      <div className="project-detail-mark" aria-hidden="true"><ProjectVisual project={project} /></div>
-    </article>
-  )
-}

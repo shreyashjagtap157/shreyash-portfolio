@@ -203,8 +203,6 @@
   "contact_linkedin_description": "करियर की जानकारी, पेशेवर संपर्क और सीधे संदेश।",
   "contact_github_label": "GitHub — shreyashjagtap157",
   "contact_github_description": "सोर्स रिपॉज़िटरी, प्रोजेक्ट इतिहास, कोड और सार्वजनिक योगदान।",
-  "contact_phone_label": "फ़ोन",
-  "contact_phone_description": "प्रासंगिक पेशेवर बातचीत के लिए सीधे टेलीफ़ोन पर संपर्क करें।",
   "case_mosaic_name": "Mosaic-µ — बाइट-सटीक टोकनाइज़ेशन",
   "case_mosaic_intro": "Mosaic एक विकसित tokenizer और token-processing runtime candidate है, जिसका आधार मूल source bytes को अक्षुण्ण रखना है। इसका native C runtime, Rust workspace और Python binding deterministic tokenization, Unicode projections, streaming और incremental processing उपलब्ध कराते हैं; पूरी cross-platform release qualification अभी अधूरी है।",
   "case_mosaic_1h": "मूल source bytes ही प्रामाणिक",
@@ -256,5 +254,18 @@
   "reader_hero_research": "कठिन समस्याओं पर मेरा दृष्टिकोण देखें: स्पष्ट assumptions, specifications, design alternatives, executable prototypes और खुले research प्रश्न। Concepts और implemented systems को अलग-अलग बताया गया है।",
   "console_sudo": "अनुमति अस्वीकृत: यह portfolio कोई अतिरिक्त अधिकार नहीं देता। हर capability के लिए स्पष्ट scope आवश्यक है।",
   "console_42": "42. लेकिन acceptance criteria अभी भी लिखने बाकी हैं।",
-  "console_constellation": "यह एक वैचारिक constellation है, dependency graph नहीं: Omni language और compiler foundations पर काम करता है; Mosaic byte-exact tokenization पर; NexusAgent और Kilo fork agent workflows पर; UEP multi-tenant education platform पर; Helios अभी symbolic-computing research है।"
+  "console_constellation": "यह एक वैचारिक constellation है, dependency graph नहीं: Omni language और compiler foundations पर काम करता है; Mosaic byte-exact tokenization पर; NexusAgent और Kilo fork agent workflows पर; UEP multi-tenant education platform पर; Helios अभी symbolic-computing research है।",
+  "more_projects": "और परियोजनाएँ",
+  "problem_label": "समस्या",
+  "result_label": "परिणाम",
+  "proof_omni_problem": "कंपाइलर के सभी चरणों में एक भाषा विनिर्देश को प्रामाणिक कैसे रखा जाए?",
+  "proof_omni_result": "Edition 1 मानक विनिर्देश है; 44 क्षेत्रों में 567 रजिस्ट्री नियम हैं।",
+  "proof_nexus_problem": "विशेषज्ञ भूमिकाओं और साझा समन्वय के बिना एजेंट कार्य बिखर जाता है।",
+  "proof_nexus_result": "अप्रकाशित अल्फ़ा में विशेषज्ञ टीमें, MCP टूल और प्रोवाइडर रूटिंग लागू हैं।",
+  "proof_kilo_problem": "एजेंट स्वार्म को केवल भूमिका-नाम नहीं, नियंत्रित निष्पादन और प्रमाण चाहिए।",
+  "proof_kilo_result": "Fork-विशिष्ट swarm कोड मौजूद है; M3 का सत्यापन जारी है।",
+  "proof_helios_problem": "निर्णय का अधिकार अपारदर्शी न्यूरल स्थिति पर निर्भर नहीं होना चाहिए।",
+  "proof_helios_result": "विनिर्देश नियतात्मक प्रतीकात्मक तर्क परिभाषित करता है; कोई रनटाइम दावा नहीं है।",
+  "proof_uep_problem": "शिक्षा कार्यप्रवाह में tenant पहचान, अकादमिक संचालन, समय-सारणी और मूल्यांकन जुड़ते हैं।",
+  "proof_uep_result": "Java/Spring Boot और React आधारित सक्रिय प्लेटफ़ॉर्म; उत्पादन योग्यता अभी शेष है।"
 }

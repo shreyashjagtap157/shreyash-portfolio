@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
 export type ThemeId = 'void' | 'orbital' | 'blueprint' | 'aurora'
@@ -31,8 +31,17 @@ export function initPrefs() {
 }
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeId>(() => read('theme', THEMES.map(item => item.id), 'void'))
-  const [density, setDensityState] = useState<Density>(() => read('density', DENSITIES, 'comfortable'))
+  // Server and first client render share stable defaults so prerender hydration is deterministic.
+  const [theme, setThemeState] = useState<ThemeId>('void')
+  const [density, setDensityState] = useState<Density>('comfortable')
+
+  useEffect(() => {
+    const savedTheme = read('theme', THEMES.map(item => item.id), 'void')
+    const savedDensity = read('density', DENSITIES, 'comfortable')
+    setThemeState(savedTheme)
+    setDensityState(savedDensity)
+    paint(savedTheme, savedDensity)
+  }, [])
 
   const setTheme = useCallback((nextTheme: ThemeId, origin?: { x: number; y: number }) => {
     if (!THEMES.some(item => item.id === nextTheme) || nextTheme === theme) return

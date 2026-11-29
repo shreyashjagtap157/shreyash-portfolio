@@ -1,6 +1,6 @@
 # Local coding-agent handoff
 
-Maintain the portfolio for **Shreyash Satish Jagtap**. Read `README.md`, `docs/DETAILS.md`, `docs/DESIGN.md`, and `docs/PROJECT_AUDIT.md` before editing.
+Maintain the portfolio for **Shreyash Satish Jagtap**. Read `README.md`, `docs/DETAILS.md`, `docs/DESIGN.md`, and `docs/internal/PROJECT_AUDIT.md` before editing.
 
 ## Working rules
 

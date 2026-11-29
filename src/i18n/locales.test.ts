@@ -13,6 +13,21 @@ describe('portfolio content integrity', () => {
     for (const locale of [de, fr, hi, mr]) expect(Object.keys(locale).sort()).toEqual(expected)
   })
 
+  it('keeps the reduced-contact and featured-work labels complete in every locale', () => {
+    const dictionaries = [en, de, fr, hi, mr]
+    for (const dictionary of dictionaries) {
+      expect(dictionary.more_projects).toBeTruthy()
+      expect(dictionary.problem_label).toBeTruthy()
+      expect(dictionary.result_label).toBeTruthy()
+      for (const id of ['omni', 'nexus', 'kilo', 'helios', 'uep']) {
+        expect(dictionary[`proof_${id}_problem` as keyof typeof dictionary]).toBeTruthy()
+        expect(dictionary[`proof_${id}_result` as keyof typeof dictionary]).toBeTruthy()
+      }
+      expect(Object.keys(dictionary)).not.toContain('contact_phone_label')
+      expect(Object.keys(dictionary)).not.toContain('contact_phone_description')
+    }
+  })
+
   it('explains GitHub contribution-calendar privacy consistently in all five locales', () => {
     expect({ en: en.activity_graph_scope, de: de.activity_graph_scope, fr: fr.activity_graph_scope, hi: hi.activity_graph_scope, mr: mr.activity_graph_scope }).toEqual({
       en: "GitHub's public profile calendar may include anonymized contributions from private repositories when that setting is enabled; repository names and details are not shown.",

@@ -131,7 +131,7 @@ export function GitHubActivity() {
                   <span className="push-marker" aria-hidden="true">↗</span>
                   <div className="push-copy">
                     <strong>{push.message || push.branch || t('activity_push')}</strong>
-                    <span>{push.repo}{push.branch ? ' · ' + push.branch : ''}</span>
+                    <span>{push.repo.replace(/\/Omni---New$/, '/Omni')}{push.branch ? ' · ' + push.branch : ''}</span>
                   </div>
                   <time dateTime={push.createdAt}>{timeFormat.format(new Date(push.createdAt))}</time>
                   {push.url && (

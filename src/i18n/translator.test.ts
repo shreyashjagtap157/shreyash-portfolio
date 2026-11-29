@@ -1,22 +1,24 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 // Modules under test
-import { BUILTIN, EN, ALL_CODES, RTL, baseCode } from '../i18n/languages'
+import { BUILTIN_CODES, EN, ALL_CODES, RTL, baseCode, isBuiltin, loadBuiltin } from '../i18n/languages'
 import { machineSupported, machineAvailability, cached, machineTranslate } from '../i18n/translator'
 
 describe('i18n locales', () => {
-  it('has all five built-in locales', () => {
-    for (const code of ['en', 'hi', 'mr', 'de', 'fr']) {
-      expect(BUILTIN[code]).toBeDefined()
-      expect(typeof BUILTIN[code].h1).toBe('string')
-      expect(BUILTIN[code].h1.length).toBeGreaterThan(0)
+  it('loads all five built-in locales on demand', async () => {
+    expect(BUILTIN_CODES).toEqual(['en', 'hi', 'mr', 'de', 'fr'])
+    for (const code of BUILTIN_CODES) {
+      expect(isBuiltin(code)).toBe(true)
+      const dictionary = await loadBuiltin(code)
+      expect(typeof dictionary.h1).toBe('string')
+      expect(dictionary.h1.length).toBeGreaterThan(0)
     }
   })
 
-  it('every built-in locale shares the same key set as en', () => {
+  it('every built-in locale shares the same key set as en', async () => {
     const enKeys = Object.keys(EN).sort()
-    for (const code of ['hi', 'mr', 'de', 'fr']) {
-      const keys = Object.keys(BUILTIN[code]).sort()
+    for (const code of ['hi', 'mr', 'de', 'fr'] as const) {
+      const keys = Object.keys(await loadBuiltin(code)).sort()
       expect(keys).toEqual(enKeys)
     }
   })

@@ -22,7 +22,7 @@ const NAV_ITEMS: Record<string, string> = {
 }
 
 const NAV_ORDER: Record<ReaderViewId, readonly string[]> = {
-  balanced: ['about', 'work', 'case', 'skills', 'activity', 'exp', 'contact'],
+  balanced: ['about', 'exp', 'work', 'case', 'skills', 'activity', 'contact'],
   overview: ['about', 'exp', 'work', 'skills', 'case', 'activity', 'contact'],
   engineering: ['about', 'work', 'case', 'activity', 'skills', 'exp', 'contact'],
   research: ['about', 'approach', 'work', 'case', 'skills', 'exp', 'activity', 'contact'],
@@ -32,7 +32,7 @@ const ALL_NAV_IDS = Object.keys(NAV_ITEMS)
 export function Header({ readerView, onReaderViewChange }: HeaderProps) {
   const { t, mt, lang } = useI18n()
   const [activeSection, setActiveSection] = useState<string | null>(null)
-  const translatedCopyUrl = 'https://translate.google.com/translate?sl=en&tl=' + lang + '&u=' + encodeURIComponent(window.location.href)
+  const translatedCopyUrl = 'https://translate.google.com/translate?sl=en&tl=' + lang + '&u=' + encodeURIComponent('https://shreyash-portfolio.ssjagtap2016.workers.dev/')
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
