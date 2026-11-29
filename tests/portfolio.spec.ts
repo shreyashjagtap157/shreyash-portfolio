@@ -400,7 +400,6 @@ test('category filters update the visible project collection', async ({ page }) 
     expect(duplicateIds).toEqual([])
     expect(await page.locator('a a, a button, button a, button button').count()).toBe(0)
   })
-})
 
 test.describe('Cloudflare-backed GitHub activity', () => {
   test('renders structured contribution cells and public push commit links', async ({ page }) => {
