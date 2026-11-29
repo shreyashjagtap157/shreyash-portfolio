@@ -43,7 +43,7 @@ npm run test:lighthouse
 
 The React application is statically built and prerendered for useful HTML before JavaScript runs. The client hydrates that markup, loads non-English dictionaries and secondary views on demand, and keeps preferences in browser storage. A same-origin Cloudflare Worker endpoint provides normalized GitHub activity, with KV retention and stale-data handling. The Worker also serves the static assets and applies API response security headers.
 
-Project descriptions and localized content live in `src/data` and `src/i18n/locales`. The Worker API is in `src/worker.ts`; deployment configuration is in `wrangler.jsonc`. See [deployment notes](docs/DEPLOYMENT.md) for the release workflow and required secrets. See the [portfolio project handoff](docs/PORTFOLIO_HANDOFF.md) for the current implementation status, verified CI baseline, remaining redesign work, blockers and instructions for future sessions.
+Project descriptions and localized content live in `src/data` and `src/i18n/locales`. The Worker API is in `src/worker.ts`; deployment configuration is in `wrangler.jsonc`. See [deployment notes](docs/DEPLOYMENT.md) for the release workflow and required secrets. Before continuing portfolio work, read the [portfolio project handoff](docs/PORTFOLIO_HANDOFF.md) for implementation history, user requirements, current known gaps, blockers and next-agent instructions, together with the [design specification](docs/DESIGN.md) for the approved information architecture, themes, semantic tokens, interaction and accessibility requirements.
 
 ## Licence
 
