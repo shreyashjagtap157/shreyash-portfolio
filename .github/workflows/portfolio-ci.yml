@@ -110,7 +110,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::warning::CLOUDFLARE_API_TOKEN is not configured; verification passed but production deployment was skipped."
       - name: Verify deployed homepage, social image, résumé, and API 404
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN != ''
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CLOUDFLARE_API_TOKEN != ''
         run: |
           BASE_URL=https://shreyash-portfolio.ssjagtap2016.workers.dev
           curl --fail --silent --show-error "$BASE_URL/" -o /dev/null
@@ -118,20 +118,8 @@ jobs:
           curl --fail --silent --show-error "$BASE_URL/Shreyash_Satish_Jagtap_Resume.pdf" -o /dev/null
           STATUS=$(curl --silent --show-error -o "$RUNNER_TEMP/api-404.json" -w '%{http_code}' "$BASE_URL/api/not-a-route")
           test "$STATUS" = "404"
-          grep -qi 'application/json' <(curl --silent --show-error --head "$BASE_URL/api/not-a-route")
-      - name: Warn when the Cloudflare deploy credential is not configured
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::warning::CLOUDFLARE_API_TOKEN is not configured; verification passed but production deployment was skipped."
-      - name: Verify deployed homepage, social image, résumé, and API 404
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN != ''
-        run: |
-          BASE_URL=https://shreyash-portfolio.ssjagtap2016.workers.dev
-          curl --fail --silent --show-error "$BASE_URL/" -o /dev/null
-          curl --fail --silent --show-error "$BASE_URL/og-image.png" -o /dev/null
-          curl --fail --silent --show-error "$BASE_URL/Shreyash_Satish_Jagtap_Resume.pdf" -o /dev/null
-          STATUS=$(curl --silent --show-error -o "$RUNNER_TEMP/api-404.json" -w '%{http_code}' "$BASE_URL/api/not-a-route")
-          test "$STATUS" = "404"
-          grep -qi 'application/json' <(curl --silent --show-error --head "$BASE_URL/api/not-a-route")
+          HEADERS=$(curl --silent --show-error --head "$BASE_URL/api/not-a-route")
+          printf '%s\n' "$HEADERS" | grep -qi '^content-type: application/json'
       - name: Upload browser-test diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
