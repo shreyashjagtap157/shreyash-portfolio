@@ -151,11 +151,11 @@ test.describe('theme, density and dropdown interactions', () => {
     await page.getByRole('option', { name: 'Aurora' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora')
     await page.getByRole('button', { name: /Density/ }).click()
-    await page.getByRole('option', { name: 'Spacious' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-density', 'spacious')
+    await page.getByRole('option', { name: 'Detailed' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-density', 'detailed')
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora')
-    await expect(page.locator('html')).toHaveAttribute('data-density', 'spacious')
+    await expect(page.locator('html')).toHaveAttribute('data-density', 'detailed')
   })
 
   test('keyboard navigation supports arrows, Home, End, Enter, Escape, and focus restoration', async ({ page }) => {
