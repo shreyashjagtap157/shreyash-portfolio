@@ -453,7 +453,26 @@ test.describe('Cloudflare-backed GitHub activity', () => {
     await expect(page.getByText('The contribution calendar is temporarily unavailable.')).toBeVisible()
   })
 
-  test('explains when GitHub can only provide a partial activity response', async ({ page }) => {
+  test('describes a fresh partial response as incomplete rather than stale', async ({ page }) => {
+    await page.route('**/api/github/activity**', route => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      json: {
+        summary: '42 contributions in the last year',
+        updatedAt: '2026-11-06T12:00:00Z',
+        partial: true,
+        stale: false,
+        contributions: [{ date: '2026-11-06', level: 2 }],
+        pushes: [],
+      },
+    }))
+    await page.goto('/')
+    await page.locator('#activity').scrollIntoViewIfNeeded()
+    await expect(page.getByText('Some activity sources are unavailable; the data shown may be incomplete.')).toBeVisible()
+    await expect(page.getByText('Some activity sources could not be refreshed. The last successful cached data is shown where available.')).toHaveCount(0)
+  })
+
+  test('identifies when activity is being served from the last successful cache', async ({ page }) => {
     await page.route('**/api/github/activity**', route => route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -468,7 +487,8 @@ test.describe('Cloudflare-backed GitHub activity', () => {
     }))
     await page.goto('/')
     await page.locator('#activity').scrollIntoViewIfNeeded()
-    await expect(page.getByText('Some activity data is temporarily stale because GitHub did not return every source.')).toBeVisible()
+    await expect(page.getByText('Some activity sources are unavailable; the data shown may be incomplete.')).toBeVisible()
+    await expect(page.getByText('Some activity sources could not be refreshed. The last successful cached data is shown where available.')).toBeVisible()
   })
 
   test('manual refresh asks the Cloudflare Worker to refresh its cached activity', async ({ page }) => {
