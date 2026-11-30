@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 test.describe('Specify → Build → Verify → Report methodology', () => {
@@ -57,15 +58,16 @@ test.describe('Specify → Build → Verify → Report methodology', () => {
     await expect(page.locator('#approach .approach-grid > li')).toHaveCount(4)
   })
 
-  test('methodology content is present in prerendered HTML without JavaScript', async ({ browser }) => {
+  test('methodology content is present in production prerendered HTML without JavaScript', async ({ browser }) => {
+    const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
     try {
       const page = await context.newPage()
-      await page.goto('/')
+      await page.setContent(html, { waitUntil: 'domcontentloaded' })
       const section = page.locator('#approach')
       await expect(section.locator('.approach-grid > li')).toHaveCount(4)
-      await expect(section.getByRole('heading', { name: 'Specify' })).toBeVisible()
-      await expect(section.getByRole('heading', { name: 'Report' })).toBeVisible()
+      await expect(section.getByRole('heading', { name: 'Specify', exact: true })).toBeVisible()
+      await expect(section.getByRole('heading', { name: 'Report', exact: true })).toBeVisible()
       await expect(section.locator('.approach-feedback')).toBeVisible()
     } finally {
       await context.close()
