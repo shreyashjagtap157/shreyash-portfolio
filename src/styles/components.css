@@ -103,3 +103,31 @@
 [data-density=compact] .project-card .desc{-webkit-line-clamp:2}
 .project-card .project-proof{margin:.5rem 0;padding:.55rem .7rem;font-size:.84em}
 .tag.more{border-color:var(--line);color:var(--mut);border-style:dashed}
+
+
+/* Evidence-led Specify → Build → Verify → Report methodology. */
+.approach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);list-style:none;margin:0;padding:0}
+.approach-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:.75rem;min-width:0;min-height:100%;padding:var(--pad);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.approach-card:not(:last-child)::after{content:"→";position:absolute;inset-inline-end:-.92rem;top:1.1rem;z-index:2;color:var(--ac2);font:600 1.05rem var(--m);pointer-events:none}
+.approach-index{color:var(--ac2);font:600 .76rem var(--m);letter-spacing:.08em}
+.approach-card h3{font-size:1.05rem;line-height:1.25;overflow-wrap:anywhere}
+.approach-output{display:grid;gap:.3rem;margin:0;padding-inline-start:.7rem;border-inline-start:2px solid var(--ac);color:var(--fg);font-size:.86rem;line-height:1.5}
+.approach-field-label,.approach-record h4{color:var(--ac2);font:600 .68rem var(--m);letter-spacing:.06em;text-transform:uppercase}
+.approach-detail{margin:0;color:var(--mut);font-size:.84rem;line-height:1.6}
+.approach-record{display:none;gap:.8rem;margin-top:auto;padding-top:.85rem;border-top:1px solid var(--line)}
+.approach-record>div{display:grid;gap:.25rem}
+.approach-record p{margin:0;color:var(--mut);font-size:.8rem;line-height:1.55}
+.approach-evidence{display:inline-flex;align-items:center;gap:.3rem;align-self:flex-start;min-height:2.4rem;margin-top:auto;color:var(--ac);font-size:.78rem;font-weight:650;text-decoration:none;text-underline-offset:.2em}
+.approach-evidence:hover{text-decoration:underline}
+.approach-feedback{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem;align-items:start;margin-top:var(--gap);padding:var(--pad);border:1px dashed var(--ac2);border-radius:var(--r);background:color-mix(in srgb,var(--ac2) 5%,var(--card))}
+.approach-feedback-mark{color:var(--ac2);font:600 1.8rem/1 var(--m)}
+.approach-feedback h3{margin:0 0 .35rem;font-size:.98rem}
+.approach-feedback p{margin:0;max-width:100ch;color:var(--mut);font-size:.86rem;line-height:1.6}
+[data-density=compact] .approach-detail,[data-density=compact] .approach-evidence{display:none}
+[data-density=detailed] .approach-record{display:grid}
+@media(max-width:68rem){.approach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.approach-card::after{display:none}}
+@media(max-width:40rem){
+ .approach-grid{grid-template-columns:minmax(0,1fr)}
+ .approach-card:not(:last-child)::after{display:block;content:"↓";inset-inline-end:auto;left:50%;top:auto;bottom:-1.35rem;transform:translateX(-50%)}
+ .approach-feedback{grid-template-columns:auto minmax(0,1fr)}
+}

@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react'
 import { MotionControl } from './MotionControl'
-import { usePrefs } from '../theme/PrefsProvider'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
 import { RESUME, EMAIL, LINKEDIN, GITHUB, NAME } from '../data/profile'
@@ -63,28 +62,42 @@ export function Skills() {
   )
 }
 
+const METHODOLOGY_STAGES = [
+  { id: 'specify', title: 'a_1h', description: 'a_1', output: 'a_1o', acceptance: 'a_1c', limitation: 'a_1l', evidence: 'https://github.com/shreyashjagtap157/Omni---New/blob/main/spec/grammar/omni-edition1.ebnf' },
+  { id: 'build', title: 'a_2h', description: 'a_2', output: 'a_2o', acceptance: 'a_2c', limitation: 'a_2l', evidence: 'https://github.com/shreyashjagtap157/nexus-agent' },
+  { id: 'verify', title: 'a_3h', description: 'a_3', output: 'a_3o', acceptance: 'a_3c', limitation: 'a_3l', evidence: 'https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/46387908282' },
+  { id: 'report', title: 'a_4h', description: 'a_4', output: 'a_4o', acceptance: 'a_4c', limitation: 'a_4l', evidence: 'https://github.com/shreyashjagtap157/shreyash-portfolio/blob/main/docs/HANDOFF_NEXT_AGENT.md' },
+] as const
+
 export function Approach() {
   const { t } = useI18n()
-  const allItems = [
-    ['a_1h', 'a_1'],
-    ['a_2h', 'a_2'],
-    ['a_3h', 'a_3'],
-    ['a_4h', 'a_4'],
-    ['a_5h', 'a_5'],
-  ] as const
-  const { density } = usePrefs()
-  const items = density === 'detailed' ? allItems : allItems.slice(0, 3)
   return (
     <Section id="approach" title={t('a_h')} lead={t('a_l')}>
-      <div className="approach-grid">
-        {items.map(([heading, copy], index) => (
-          <article className="approach-card" key={heading}>
-            <span className="approach-index">0{index + 1}</span>
-            <h3>{t(heading)}</h3>
-            <p>{t(copy)}</p>
-          </article>
+      <ol className="approach-grid" aria-label={t('a_l')}>
+        {METHODOLOGY_STAGES.map((stage, index) => (
+          <li className="approach-card" key={stage.id}>
+            <span className="approach-index">{String(index + 1).padStart(2, '0')}</span>
+            <h3>{t(stage.title)}</h3>
+            <p className="approach-output">
+              <span className="approach-field-label">{t('a_output')}</span>
+              {t(stage.output)}
+            </p>
+            <p className="approach-detail">{t(stage.description)}</p>
+            <div className="approach-record">
+              <div><h4>{t('a_acceptance')}</h4><p>{t(stage.acceptance)}</p></div>
+              <div><h4>{t('a_limit')}</h4><p>{t(stage.limitation)}</p></div>
+            </div>
+            <a className="approach-evidence" href={stage.evidence} target="_blank" rel="noopener noreferrer"
+              aria-label={t('a_evidence') + ': ' + t(stage.title)}>
+              {t('a_evidence')} ↗
+            </a>
+          </li>
         ))}
-      </div>
+      </ol>
+      <aside className="approach-feedback" aria-labelledby="approach-feedback-title">
+        <span className="approach-feedback-mark" aria-hidden="true">↶</span>
+        <div><h3 id="approach-feedback-title">{t('a_5h')}</h3><p>{t('a_5')}</p></div>
+      </aside>
     </Section>
   )
 }
