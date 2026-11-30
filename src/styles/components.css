@@ -69,3 +69,25 @@
 
 /* Wide desktop: keep the hero compact so Experience begins just below the first screen. */
 @media (min-width:1100px){.hero{padding-block:clamp(2rem,3.5vw,3.25rem) clamp(1.5rem,3vw,2.5rem)}}
+
+/* Bespoke per-project artwork: static meaning first. Motion is transform/opacity
+   only, gated on the in-view marker and the shared motion tokens. */
+.project-art{display:block;width:100%;height:auto;aspect-ratio:280/158;overflow:visible;color:var(--ac)}
+.project-art .art-box{fill:color-mix(in srgb,var(--card) 72%,transparent);stroke:currentColor;stroke-width:1.2}
+.project-art .art-box.primary{fill:color-mix(in srgb,var(--ac) 16%,var(--card));stroke-width:1.8}
+.project-art .art-box.partial{stroke-dasharray:4 3}
+.project-art .art-boundary{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:4 3;opacity:.7}
+.project-art text{fill:var(--mut);font:8.5px var(--m);text-anchor:middle}
+.project-art .art-caption{font-size:7.5px;opacity:.85}
+.project-art .art-line{stroke:currentColor;stroke-width:1.4;fill:none;opacity:.55}
+.project-art .art-line.dashed{stroke-dasharray:3 3;opacity:.4}
+.project-art .art-line.faint{opacity:.3}
+.project-art .art-core{fill:var(--ac2)}
+.project-art .art-cell{fill:color-mix(in srgb,var(--ac) 30%,transparent);stroke:currentColor;stroke-width:1;opacity:.4}
+.project-art .art-flow-dot{fill:var(--ac2);opacity:0}
+.js .project-visual[data-in] .art-draw{stroke-dasharray:100;stroke-dashoffset:100;animation:art-draw calc(var(--mo)*800ms) var(--ease-out) forwards;animation-delay:calc(var(--i,0)*110ms*var(--mo))}
+@keyframes art-draw{to{stroke-dashoffset:0}}
+.js .project-visual[data-in] .art-pulse{animation:art-pulse calc(var(--mo)*2.6s) ease-in-out infinite;animation-delay:calc(var(--i,0)*260ms*var(--mo))}
+@keyframes art-pulse{0%,100%{opacity:.3}50%{opacity:.8}}
+.js .project-visual[data-in] .art-flow-dot{animation:art-flow calc(var(--mo)*3.4s) linear infinite}
+@keyframes art-flow{0%{transform:translateX(0);opacity:0}10%{opacity:.9}85%{opacity:.9}100%{transform:translateX(264px);opacity:0}}
