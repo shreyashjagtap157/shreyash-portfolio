@@ -64,7 +64,7 @@ The current Cloudflare account inspection on 30 November 2026 found no configure
 
 - Name: 2–100 characters; email: valid address, maximum 254 characters; phone: optional, maximum 40 characters; message: 10–5,000 characters. The JSON request body is limited to 16 KiB.
 - The honeypot is ignored without a provider request. Cross-origin requests are rejected.
-- The fixed-window limit is three valid attempts per 15 minutes per Cloudflare-provided client IP. KV stores only a SHA-256 digest key and a window counter; it does not store the original IP or submitted fields.
+- The fixed-window limit is three valid attempts per 15 minutes per Cloudflare-provided client IP. KV stores only an HMAC-SHA-256 digest key (keyed with the server-side Resend API key) and a window counter; it does not store the original IP or submitted fields. Rotating the provider key naturally resets the active rate-limit buckets.
 - KV is eventually consistent and its read/modify/write sequence is not atomic. Treat this as best-effort abuse reduction, not a globally strict quota. If KV is unavailable, the Worker fails closed with HTTP 503.
 - Email content is sent to the configured destination through Resend. The portfolio Worker does not retain message bodies or sender contact details. Resend processes the email as the delivery provider and applies its own service retention/processing terms; the site should not promise that the provider stores no message data.
 - Provider failures and timeouts return HTTP 502 with a generic status. Logs contain only a provider status or coarse network/timeout classification, never message content or personal fields.

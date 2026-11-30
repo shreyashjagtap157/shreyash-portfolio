@@ -848,7 +848,16 @@ describe('secure contact submission', () => {
       expect(String(sentBody.html)).not.toContain('<script>')
       expect(kv.writes).toHaveLength(1)
       expect(kv.writes[0].expirationTtl).toBe(16 * 60)
-      expect(kv.writes[0].key).toMatch(/^contact:rate:v1:[a-f0-9]{64}$/)
+      const hmacKey = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(configured.RESEND_API_KEY),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign'],
+      )
+      const expectedDigest = await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode('203.0.113.25'))
+      const expectedHex = Array.from(new Uint8Array(expectedDigest), byte => byte.toString(16).padStart(2, '0')).join('')
+      expect(kv.writes[0].key).toBe('contact:rate:v1:' + expectedHex)
       expect(kv.writes[0].key).not.toContain('203.0.113.25')
       expect(kv.writes[0].value).not.toContain('asha@example.test')
     } finally {

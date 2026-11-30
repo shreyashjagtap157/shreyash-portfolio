@@ -712,7 +712,7 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
 
 /* Contact form: hidden without JavaScript; the existing mailto action remains the fallback. */
 .contact-form{display:none;gap:.7rem;padding-top:1rem;margin-top:1rem;border-top:1px solid var(--line)}
-.js .contact-form{display:grid}
+.contact-enhanced .contact-form{display:grid}
 .contact-form h3{margin:0;font-size:1rem}
 .contact-form>label:not(.contact-honeypot){display:grid;gap:.35rem;color:var(--mut);font-size:.8rem}
 .contact-form input:not([type=checkbox]),.contact-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:var(--ctl);padding:.65rem .75rem;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem}

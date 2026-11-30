@@ -598,11 +598,19 @@ function escapeContactHtml(value: string): string {
 async function contactRateLimit(
   kv: ActivityKV,
   ipAddress: string,
+  hmacSecret: string,
   now = Date.now(),
 ): Promise<{ allowed: true } | { allowed: false; retryAfter: number }> {
   const normalizedIp = ipAddress.trim()
-  if (!normalizedIp || normalizedIp.length > 80) throw new Error('Missing trusted client address')
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalizedIp))
+  if (!normalizedIp || normalizedIp.length > 80 || !hmacSecret) throw new Error('Missing trusted rate-limit input')
+  const hmacKey = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(hmacSecret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  const digest = await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(normalizedIp))
   const digestHex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
   const key = 'contact:rate:v1:' + digestHex
   const windowStart = Math.floor(now / CONTACT_RATE_WINDOW_MS) * CONTACT_RATE_WINDOW_MS
@@ -668,7 +676,7 @@ async function submitContact(request: Request, env: Env): Promise<Response> {
   let rate: { allowed: true } | { allowed: false; retryAfter: number }
   try {
     const clientIp = request.headers.get('CF-Connecting-IP') ?? ''
-    rate = await contactRateLimit(env.ACTIVITY_KV, clientIp)
+    rate = await contactRateLimit(env.ACTIVITY_KV, clientIp, env.RESEND_API_KEY)
   } catch {
     return jsonResponse({ ok: false, error: 'rate_limit_unavailable' }, 503)
   }

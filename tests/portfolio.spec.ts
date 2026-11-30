@@ -167,6 +167,39 @@ test.describe('secure contact form', () => {
     await expect(form.locator('[name="message"]')).toHaveAttribute('required', '')
     await expect(page.locator('#contact a[href="mailto:ssjagtap2016@gmail.com"]')).toHaveCount(1)
     await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(0)
+
+  test('reuses an idempotency key for an unchanged retry and rotates it after edits', async ({ page }) => {
+    const keys: string[] = []
+    let attempts = 0
+    await page.route('**/api/contact', async route => {
+      attempts += 1
+      keys.push(route.request().headers()['idempotency-key'] ?? '')
+      const ok = attempts === 3
+      await route.fulfill({
+        status: ok ? 200 : 502,
+        contentType: 'application/json',
+        body: JSON.stringify(ok ? { ok: true } : { ok: false, error: 'delivery_failed' }),
+      })
+    })
+    await page.goto('/')
+    const form = page.locator('#contact-form')
+    await form.locator('[name="name"]').fill('Asha Engineer')
+    await form.locator('[name="email"]').fill('asha@example.test')
+    await form.locator('[name="message"]').fill('Please contact me about the backend role.')
+    const send = form.getByRole('button', { name: 'Send message' })
+
+    await send.click()
+    await expect(form.locator('.contact-form-status')).toHaveText('Your message could not be sent right now. Please try again later or use the email link.')
+    await send.click()
+    await expect(form.locator('.contact-form-status')).toHaveText('Your message could not be sent right now. Please try again later or use the email link.')
+    await form.locator('[name="message"]').fill('Please contact me about the platform engineering role.')
+    await send.click()
+    await expect(form.locator('.contact-form-status')).toHaveText('Your message was sent successfully. Thank you for reaching out.')
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/i)
+    expect(keys[1]).toBe(keys[0])
+    expect(keys[2]).toMatch(/^[0-9a-f-]{36}$/i)
+    expect(keys[2]).not.toBe(keys[0])
+  })
   })
 })
 
