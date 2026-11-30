@@ -201,7 +201,6 @@ test.describe('secure contact form', () => {
     expect(keys[2]).toMatch(/^[0-9a-f-]{36}$/i)
     expect(keys[2]).not.toBe(keys[0])
   })
-  })
 })
 
 
