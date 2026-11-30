@@ -147,6 +147,7 @@ test('desktop first viewport shows the balanced hero and current experience', as
 test.describe('theme, density and dropdown interactions', () => {
   test('theme and density changes persist after reload', async ({ page }) => {
     await page.goto('/')
+    await openPreferences(page)
     await page.getByRole('button', { name: /Theme/ }).click()
     await page.getByRole('option', { name: 'Aurora' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'aurora')
@@ -160,6 +161,7 @@ test.describe('theme, density and dropdown interactions', () => {
 
   test('keyboard navigation supports arrows, Home, End, Enter, Escape, and focus restoration', async ({ page }) => {
     await page.goto('/')
+    await openPreferences(page)
     const theme = page.getByRole('button', { name: /Theme/ })
     await theme.click()
     await expect(page.getByRole('listbox')).toBeVisible()
@@ -176,6 +178,7 @@ test.describe('theme, density and dropdown interactions', () => {
 
   test('Tab closes a dropdown without trapping keyboard focus', async ({ page }) => {
     await page.goto('/')
+    await openPreferences(page)
     await page.getByRole('button', { name: /Theme/ }).click()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('listbox')).toBeHidden()
@@ -183,6 +186,7 @@ test.describe('theme, density and dropdown interactions', () => {
 
   test('clicking outside closes a dropdown', async ({ page }) => {
     await page.goto('/')
+    await openPreferences(page)
     await page.getByRole('button', { name: /Theme/ }).click()
     await expect(page.getByRole('listbox')).toBeVisible()
     await page.locator('h1').click()
@@ -192,6 +196,7 @@ test.describe('theme, density and dropdown interactions', () => {
   test('language search selects an RTL locale and updates document direction', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 900 })
     await page.goto('/')
+    await openPreferences(page)
     await page.getByRole('button', { name: /^Language:/ }).click()
     await page.getByRole('combobox', { name: /Search languages/i }).fill('ar')
     await page.getByRole('option').first().click()
@@ -203,6 +208,7 @@ test.describe('theme, density and dropdown interactions', () => {
 
   test('empty language search is safe when Enter is pressed', async ({ page }) => {
     await page.goto('/')
+    await openPreferences(page)
     await page.getByRole('button', { name: /^Language:/ }).click()
     await page.getByRole('combobox', { name: /Search languages/i }).fill('not-a-real-language')
     await expect(page.getByText('No matching languages')).toBeVisible()
@@ -213,6 +219,7 @@ test.describe('theme, density and dropdown interactions', () => {
   test('reduced-motion mode still allows theme switching without animated transitions', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
+    await openPreferences(page)
     await page.getByRole('button', { name: /Theme/ }).click()
     await page.getByRole('option', { name: 'Blueprint' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'blueprint')
@@ -224,11 +231,11 @@ test.describe('navigation and project behavior', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-    await expect(nav.getByRole('link')).toHaveText(['About', 'Experience', 'Projects', 'Skills', 'GitHub activity', 'Contact'])
     const menu = page.locator('.mobile-menu-toggle')
     await expect(menu).toBeVisible()
     await menu.click()
     await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await expect(nav.getByRole('link')).toHaveText(['About', 'Experience', 'Projects', 'Skills', 'GitHub activity', 'Contact'])
     await expect(nav).toBeVisible()
     await nav.getByRole('link', { name: 'Projects' }).click()
     await expect(menu).toHaveAttribute('aria-expanded', 'false')
