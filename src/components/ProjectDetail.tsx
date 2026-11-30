@@ -9,24 +9,28 @@ export function ProjectDetail({ project }: { project: Project }) {
   const detailKey = PROJECT_DETAIL_KEYS[project.id]
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
+    const root = document.documentElement
+    const previousScrollBehavior = root.style.scrollBehavior
+    // Align the detail card 16px below the sticky site header. Layout can still shift while the lazy
+    // chunk, fonts and images settle, so the alignment is repeated a few times and then released.
+    const align = () => {
       const element = document.getElementById('project-detail')
       if (!element) return
-
-      const root = document.documentElement
-      const previousScrollBehavior = root.style.scrollBehavior
-      root.style.scrollBehavior = 'auto'
-      element.scrollIntoView({ block: 'start', behavior: 'auto' })
-
-      // Allow the sticky toolbar to settle, then align the detail card below it.
-      const toolbar = document.querySelector<HTMLElement>('.toolbar')
-      const toolbarBottom = toolbar?.getBoundingClientRect().bottom ?? 0
-      const gap = element.getBoundingClientRect().top - toolbarBottom
-      window.scrollBy(0, gap - 16)
+      const header = document.querySelector<HTMLElement>('.site-header, .toolbar')
+      const gap = element.getBoundingClientRect().top - (header?.getBoundingClientRect().bottom ?? 0) - 16
+      if (Math.abs(gap) > 1) window.scrollBy(0, gap)
+    }
+    root.style.scrollBehavior = 'auto'
+    document.getElementById('project-detail')?.scrollIntoView({ block: 'start', behavior: 'auto' })
+    const frame = window.requestAnimationFrame(align)
+    const timers = [120, 350].map(delay => window.setTimeout(align, delay))
+    const release = window.setTimeout(() => { root.style.scrollBehavior = previousScrollBehavior }, 400)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      timers.forEach(window.clearTimeout)
+      window.clearTimeout(release)
       root.style.scrollBehavior = previousScrollBehavior
-    })
-
-    return () => window.cancelAnimationFrame(frame)
+    }
   }, [project.id])
   return (
     <article id="project-detail" className="project-detail-card" tabIndex={-1} aria-labelledby="project-detail-title">

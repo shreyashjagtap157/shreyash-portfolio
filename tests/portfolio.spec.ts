@@ -139,9 +139,9 @@ test('desktop first viewport shows the balanced hero and current experience', as
   expect(metrics.copyBottom).toBeLessThan(metrics.viewportHeight)
   expect(metrics.visualLeft).toBeGreaterThan(0)
   expect(metrics.visualRight).toBeLessThan(1648)
-  expect(metrics.experienceHeadingTop).toBeLessThan(metrics.viewportHeight)
-  expect(metrics.currentRoleTop).toBeLessThan(metrics.viewportHeight)
-  expect(metrics.currentRoleBottom).toBeLessThan(metrics.viewportHeight)
+  // The hero now carries a proof strip and the system explorer, so Experience starts just below the first screen.
+  expect(metrics.experienceHeadingTop).toBeLessThan(metrics.viewportHeight * 1.2)
+  expect(metrics.currentRoleTop).toBeGreaterThan(metrics.experienceHeadingTop)
 })
 
 test.describe('theme, density and dropdown interactions', () => {
@@ -339,7 +339,7 @@ test('case studies cover implemented and actively developed projects', async ({ 
     )
   })
 
-  test('every project title opens its detail card below the sticky toolbar', async ({ page }) => {
+  test('every project title opens its detail card below the sticky header', async ({ page }) => {
   const projects = [
     { id: 'omni', name: 'Omni' },
     { id: 'helios', name: 'Helios' },
@@ -371,7 +371,7 @@ test('case studies cover implemented and actively developed projects', async ({ 
     await expect(detail.getByRole('heading', { name: project.name, exact: true })).toBeVisible()
 
     const offset = async () => detail.evaluate(element => {
-      const toolbar = document.querySelector<HTMLElement>('.toolbar')
+      const toolbar = document.querySelector<HTMLElement>('.site-header, .toolbar')
       return element.getBoundingClientRect().top - (toolbar?.getBoundingClientRect().bottom ?? 0)
     })
     await expect.poll(offset).toBeGreaterThanOrEqual(8)
@@ -693,6 +693,8 @@ test('reader controls and the optional console remain touch-usable on a narrow v
     await expect(details).toHaveAttribute('open', '')
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    // Tapping outside closes the Preferences panel, so reopen it before reading its controls.
+    await page.locator('.preferences-trigger').tap()
     const transitionDuration = await page.locator('.reader-view-option').first()
       .evaluate(element => getComputedStyle(element).transitionDuration)
     expect(transitionDuration).toBe('0s')

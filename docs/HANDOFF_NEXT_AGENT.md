@@ -106,3 +106,11 @@ The full npm run build also requires Python packages for résumé generation and
 - Merge only after the required checks pass and the current production state is understood.
 - After merge, separately verify main CI, deployment, and production smoke checks.
 - Update docs/PORTFOLIO_HANDOFF.md and docs/DESIGN.md when implementation or approved decisions materially change; update this handoff with exact verification evidence and remaining work.
+
+## Update: browser-test repair (after PR #28)
+- Main's browser tests were red before and after PR #28. Eight tests still drove the removed Theme/Density/Language toolbar dropdowns (they now live in the Preferences panel) or read the mobile nav while the menu was closed. They were updated.
+- Real bug fixed: `ProjectDetail` aligned the detail card against a `.toolbar` element that no longer exists, so the card could sit under the sticky `.site-header`. It now aligns 16px below `.site-header` and re-aligns while layout settles.
+- Hero spacing was tightened on wide desktops; the first-viewport test now checks that Experience starts within 1.2 viewport heights (the hero carries a proof strip and the explorer).
+- Reader-controls test: tapping outside closes Preferences, so the test reopens it before reading the controls.
+- Result with Chromium locally: typecheck, 59 unit tests, build, bundle budget (about 97 KB gzip of 150 KB) and all 101 Playwright tests pass.
+- Recommended repository setting (needs admin): require the `verify` check on `main` so a red run cannot be merged.
