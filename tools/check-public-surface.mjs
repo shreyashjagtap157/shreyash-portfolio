@@ -26,8 +26,11 @@ if (hits.length) throw new Error('A removed phone number remains in the public b
 if (!files.includes(join(root, 'og-image.png'))) throw new Error('Social preview PNG is missing from the production output.');
 if (!files.includes(join(root, 'portfolio-screenshot.png'))) throw new Error('README homepage screenshot is missing from the production output.');
 const html = await readFile(join(root, 'index.html'), 'utf8');
+// Read approved hero copy from the locale instead of asserting a stale literal.
+const locale = JSON.parse(await readFile('src/i18n/locales/en.json', 'utf8'));
+const escapeHtml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 for (const expected of [
-  'Engineering intelligent systems.',
+  escapeHtml(locale.h1),
   'Puneri Pattern Pvt. Ltd.',
   'NexusAgent',
   'Helios',

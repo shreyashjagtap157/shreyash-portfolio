@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { MotionControl } from './MotionControl'
 import { usePrefs } from '../theme/PrefsProvider'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
 import { RESUME, EMAIL, LINKEDIN, GITHUB, NAME } from '../data/profile'
 import { useI18n } from '../i18n/I18nProvider'
+import { Timeline, type TimelineEntry } from './Timeline'
+import { CERTIFICATIONS, visibleEducation } from '../data/credentials'
+
+const EXPERIENCE_IDS = ['e1', 'e2', 'e3'] as const
 
 export function CaseStudy() {
   const { t } = useI18n()
@@ -25,16 +29,16 @@ export function CaseStudy() {
       <div className="case-study-selector">
         <label htmlFor="case-study-project">{t('case_select_label')}</label>
         <select id="case-study-project" value={selected} onChange={event => setSelected(event.target.value)}>
-          {cases.map(item => <option value={item.id} key={item.id}>{t(`case_${item.id}_name`)}</option>)}
+          {cases.map(item => <option value={item.id} key={item.id}>{t('case_' + item.id + '_name')}</option>)}
         </select>
       </div>
       <div className="case-study-active" aria-live="polite">
-        <h3>{t(`case_${active.id}_name`)}</h3>
-        <p className="case-study-intro">{t(`case_${active.id}_intro`)}</p>
+        <h3>{t('case_' + active.id + '_name')}</h3>
+        <p className="case-study-intro">{t('case_' + active.id + '_intro')}</p>
         <div className="split case-study">
           {casePoints.map(index => <article key={index}>
-            <strong>{t(`case_${active.id}_${index}h`)}</strong>
-            <p>{t(`case_${active.id}_${index}`)}</p>
+            <strong>{t('case_' + active.id + '_' + index + 'h')}</strong>
+            <p>{t('case_' + active.id + '_' + index)}</p>
           </article>)}
         </div>
       </div>
@@ -87,39 +91,42 @@ export function Approach() {
 
 export function Experience() {
   const { t } = useI18n()
+  const entries: TimelineEntry[] = EXPERIENCE_IDS.map((entry, index) => ({
+    id: entry, when: t(entry + 'k'), title: t(entry + 't'), body: t(entry + 'd'), current: index === 0,
+  }))
   return (
     <Section id="exp" title={t('e_h')} lead={t('experience_lead')}>
-      <div className="experience-timeline">
-        {['e1', 'e2', 'e3'].map((entry, index) => (
-          <article className="experience-item" key={entry}>
-            <div className="experience-marker" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-            <div className="experience-content">
-              <div className="experience-date">{t(`${entry}k`)}</div>
-              <h3>{t(`${entry}t`)}</h3>
-              <p>{t(`${entry}d`)}</p>
-            </div>
-          </article>
-        ))}
-      </div>
+      <Timeline entries={entries} label={t('e_h')} itemClass="experience-item" />
     </Section>
   )
 }
 
 export function Education() {
   const { t } = useI18n()
+  const entries: TimelineEntry[] = visibleEducation().map(record => ({
+    id: record.id,
+    when: record.i18n ? t(record.i18n + 'd') : record.when ?? '',
+    title: record.i18n ? t(record.i18n + 't') : record.title ?? '',
+  }))
   return (
     <Section id="education" title={t('education_heading')}>
-      <div className="education-grid">
-        <article className="education-card">
-          <span className="education-kicker">{t('e4k')}</span>
-          <h3>{t('e4t')}</h3>
-          <p>{t('e4d')}</p>
-        </article>
-        <article className="education-card">
-          <span className="education-kicker">{t('e5k')}</span>
-          <h3>{t('e5t')}</h3>
-          <p>{t('e5d')}</p>
-        </article>
+      <div className="edu-layout">
+        <div>
+          <h3 className="edu-heading">{t('e4k')}</h3>
+          <Timeline entries={entries} label={t('e4k')} itemClass="education-item" />
+        </div>
+        <div>
+          <h3 className="edu-heading">{t('e5k')}</h3>
+          <ul className="cert-list">
+            {CERTIFICATIONS.map((cert, index) => (
+              <li key={cert.id} className="cert-item" style={{ '--i': index } as CSSProperties}>
+                <span className="cert-check" aria-hidden="true">✓</span>
+                <span className="cert-title" translate="no">{cert.title}</span>
+                <small>{t('e5t')}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </Section>
   )
@@ -145,7 +152,7 @@ export function Contact() {
           <p className="contact-role">{t('role')}</p>
           <p className="contact-availability">{t('availability')}</p>
           <div className="actions">
-            <a className="btn" href={`mailto:${EMAIL}`}>{t('contact_email')}</a>
+            <a className="btn" href={'mailto:' + EMAIL}>{t('contact_email')}</a>
             <button className="btn ghost" type="button" onClick={() => void copyEmail()}>{t('copy_email')}</button>
             <a className="btn ghost" href={RESUME} target="_blank" rel="noopener noreferrer">{t('ct_dl')}</a>
           </div>
