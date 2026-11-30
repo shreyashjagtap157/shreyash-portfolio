@@ -39,8 +39,8 @@ test.describe('Specify → Build → Verify → Report methodology', () => {
     await expect(section.locator('.approach-grid > li')).toHaveCount(4)
     await expect(section.locator('.approach-record')).toHaveCount(4)
     await expect(section.locator('.approach-record').first()).toBeVisible()
-    await expect(section.locator('.approach-record')).toContainText('Acceptance gate')
-    await expect(section.locator('.approach-record')).toContainText('Limit / decision')
+    await expect(section.locator('.approach-record').first()).toContainText('Acceptance gate')
+    await expect(section.locator('.approach-record').first()).toContainText('Limit / decision')
     await expect(section.locator('.approach-evidence')).toHaveCount(4)
   })
 
