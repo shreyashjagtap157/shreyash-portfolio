@@ -122,9 +122,28 @@ The full npm run build also requires Python packages for résumé generation and
 - Commits: bespoke artwork, compact cards, project-card test coverage, a documentation audit, and the assertion fix. Note: an earlier PR #29 for the same milestone was closed because the milestone content landed on main; branch `redesign/project-art` is redundant and can be deleted.
 - **CI evidence:** Portfolio CI run #294 on commit `e5ec405` (main) completed successfully: typecheck, unit tests, production build, prerender, public-surface check, bundle budget, browser tests. Runs #290-#293 were cancelled or failed before the stale `project-diagram` assertion was updated to expect six bespoke diagrams and eight generic maps.
 - Maturity boundaries respected in the artwork: Omni codegen and the Kilo review stage are dashed (unqualified); Helios is drawn as spec-only (untrusted perception outside a trusted boundary); AetherOS shows only the QEMU boot-marker milestone; UEP remains pre-production.
-- Not verified: production deployment of the latest main commit (deployment runs only on green main pushes; check the Deploy job and production smoke checks), Lighthouse budgets in run #294, and visual appearance across all four themes (the artwork uses semantic tokens, but a human review is still recommended).
+- **CI evidence:** run #294 on `e5ec405` and run #295 on `6eb642d` both passed the type check, unit tests, production build, Lighthouse CI budgets and browser tests. The earlier statement that the #294 Lighthouse budget was unverified was incorrect; the step completed successfully.
+- **Production acceptance remains open:** in both #294 and #295 the Cloudflare deployment step and production smoke-check step were skipped because `CLOUDFLARE_API_TOKEN` was absent. The workflow's missing-secret warning passed. Do not interpret green verification as a deployed release.
+- **Visual acceptance remains open:** the bespoke artwork uses semantic theme tokens and has reduced-motion coverage, but no human review across all four themes, densities and key viewport sizes has been recorded.
+- **Integration protection remains open:** the last inspected `main` branch response reported `protected: false` and no required status checks. An administrator must configure `verify` as a required check; the available connector cannot change branch protection.
 
-### Next recommended milestones (unchanged priorities)
-1. Verify the run #294 deployment job and production smoke checks; confirm the live site shows the new cards.
-2. Owner content confirmations still open: hero statistics (70+ endpoints, 567/44 registry), CDAC wording, 2023 trainee employer/dates, availability, HackerRank/Rootcode URLs.
-3. Continue with the remaining backlog: Specify → Build → Verify → Report methodology section, GitHub contribution view, secure contact form, and the token-tier validation test.
+## Update: Specify → Build → Verify → Report methodology (2026-11-30)
+
+- Implemented directly on `main` in small commits:
+  - `fe02550` — localized the four-stage methodology content and its outputs, acceptance gates, limitations and feedback loop across English, German, French, Hindi and Marathi.
+  - `a202b6c` — replaced the former five-principle grid with four ordered stages, always-visible stage outputs, density-aware explanations/evidence and detailed acceptance/limitation records; added responsive semantic-token styling and Playwright coverage.
+  - `24f6105` — changed the no-JavaScript acceptance test to read the production-prerendered `dist/index.html`, because the Playwright development server serves an empty React root without JavaScript.
+  - `4906ce2` — made the Detailed-density assertions target an individual record instead of ambiguously targeting all four records.
+- The four stages are **Specify**, **Build**, **Verify** and **Report**. Each stage shows its output; Comfortable and Detailed show explanations and repository evidence; Detailed also shows acceptance criteria and explicit limitations. Failures are described as returning to the stage that owns the root cause.
+- Evidence links point to the normative Omni Edition 1 grammar, the NexusAgent repository, the exact Portfolio CI #295 run, and this handoff. The Verify stage explicitly states that #295 passed automated checks but deployment and production smoke checks were skipped.
+- **CI evidence:** [Portfolio CI run #299](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/46392003048), commit `4906ce2`, completed successfully. Type checking, unit tests, production build, Lighthouse budgets and all browser tests passed. This includes methodology coverage for Compact, Comfortable and Detailed density, a 360px viewport, all five locales and the production prerender without JavaScript.
+- **Not claimed:** no local run was performed in this session; no Cloudflare deployment or live-site smoke test occurred; and a human visual review of the artwork across all themes is still outstanding. Run #299's deploy and production smoke steps were skipped for the same missing secret.
+- The approved requirement in `docs/DESIGN.md` remains the design authority. Preserve four stages in every density; do not hide maturity, outputs or limitations that are essential to understanding the work.
+
+### Next recommended milestones
+
+1. **Close project-art production acceptance:** add the appropriately scoped `CLOUDFLARE_API_TOKEN` repository Actions secret, rerun a green `main` workflow, confirm that deployment and the production smoke checks execute and pass, then review the artwork across the four themes and supported viewport/density combinations. Never put the token in source control or chat.
+2. **Configure branch protection:** require the `verify` check on `main` using repository settings. Confirm the rule is active.
+3. **Build the GitHub contribution view:** inspect the existing `GitHubActivity.tsx` and Worker endpoint first; extend the existing read-only, public-data implementation rather than duplicating it. Preserve scope notes, stale/partial states, privacy boundaries and the longer cache.
+4. **Build the secure contact form:** use a Worker endpoint with server-side validation, payload bounds, honeypot and KV rate limiting; return truthful failure states and 503 when the delivery provider secret is absent. Do not fake success or publish a phone number.
+5. Owner content confirmations still open: hero statistics (including 70+ endpoints and the 567/44 registry figures), CDAC wording, 2023 trainee employer/dates, availability, and HackerRank/Rootcode URLs. Do not publish these as facts before confirmation.
