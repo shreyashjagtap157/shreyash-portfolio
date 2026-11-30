@@ -7,6 +7,8 @@ import App from './App'
 import { I18nProvider } from './i18n/I18nProvider'
 import { PrefsProvider } from './theme/PrefsProvider'
 
+document.documentElement.classList.add('js')
+
 const container = document.getElementById('root')
 if (!container) throw new Error('Portfolio root element is missing.')
 

@@ -322,5 +322,15 @@
   "a_1l": "A specification or diagram does not prove implemented behavior. Unresolved semantics and missing owner decisions stay open rather than being guessed.",
   "a_2l": "A commit or successful build alone does not prove behavior, compatibility or release readiness.",
   "a_3l": "Run #295 passed automated verification, but Cloudflare deployment and production smoke checks were skipped because the deployment secret was absent. Green CI does not prove production.",
-  "a_4l": "A report is a point-in-time snapshot. Re-check the current branch head, workflow results and live service before treating it as current."
+  "a_4l": "A report is a point-in-time snapshot. Re-check the current branch head, workflow results and live service before treating it as current.",
+  "contact_form_title": "Send a message",
+  "contact_form_name": "Name",
+  "contact_form_email": "Email address",
+  "contact_form_phone": "Phone (optional)",
+  "contact_form_message": "Message",
+  "contact_form_send": "Send message",
+  "contact_form_sending": "Sending…",
+  "contact_form_success": "Your message was sent successfully. Thank you for reaching out.",
+  "contact_form_error": "Your message could not be sent right now. Please try again later or use the email link.",
+  "contact_form_privacy": "Your message and contact details are sent by email to the site owner. Do not include passwords or sensitive information."
 }

@@ -106,6 +106,71 @@ test('contact offers email copy, résumé and professional profile links without
   await expect(page.locator('#contact .actions button')).toHaveCount(1)
 })
 
+test.describe('secure contact form', () => {
+  test('submits visitor details to the same-origin Worker and only then announces success', async ({ page }) => {
+    let submitted: Record<string, unknown> | null = null
+    let idempotencyKey = ''
+    await page.route('**/api/contact', async route => {
+      submitted = route.request().postDataJSON() as Record<string, unknown>
+      idempotencyKey = route.request().headers()['idempotency-key'] ?? ''
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
+      })
+    })
+    await page.goto('/')
+    const form = page.locator('#contact-form')
+    await form.locator('[name="name"]').fill('Asha Engineer')
+    await form.locator('[name="email"]').fill('asha@example.test')
+    await form.locator('[name="phone"]').fill('+91 9876543210')
+    await form.locator('[name="message"]').fill('Please contact me about the backend role.')
+    await form.getByRole('button', { name: 'Send message' }).click()
+
+    await expect(form.locator('.contact-form-status')).toHaveText('Your message was sent successfully. Thank you for reaching out.')
+    expect(submitted).toMatchObject({
+      name: 'Asha Engineer',
+      email: 'asha@example.test',
+      phone: '+91 9876543210',
+      message: 'Please contact me about the backend role.',
+      website: '',
+    })
+    expect(idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i)
+    await expect(form.locator('[name="name"]')).toHaveValue('')
+  })
+
+  test('keeps visitor input and reports a truthful failure when delivery is unavailable', async ({ page }) => {
+    await page.route('**/api/contact', route => route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, error: 'delivery_unavailable' }),
+    }))
+    await page.goto('/')
+    const form = page.locator('#contact-form')
+    await form.locator('[name="name"]').fill('Asha Engineer')
+    await form.locator('[name="email"]').fill('asha@example.test')
+    await form.locator('[name="message"]').fill('Please contact me about the backend role.')
+    await form.getByRole('button', { name: 'Send message' }).click()
+
+    await expect(form.locator('.contact-form-status')).toHaveText('Your message could not be sent right now. Please try again later or use the email link.')
+    await expect(form.locator('[name="name"]')).toHaveValue('Asha Engineer')
+    await expect(form.locator('[name="email"]')).toHaveValue('asha@example.test')
+    await expect(form.locator('[name="message"]')).toHaveValue('Please contact me about the backend role.')
+  })
+
+  test('keeps optional phone and a direct email fallback available', async ({ page }) => {
+    await page.goto('/')
+    const form = page.locator('#contact-form')
+    await expect(form.locator('[name="phone"]')).not.toHaveAttribute('required', '')
+    await expect(form.locator('[name="name"]')).toHaveAttribute('required', '')
+    await expect(form.locator('[name="email"]')).toHaveAttribute('required', '')
+    await expect(form.locator('[name="message"]')).toHaveAttribute('required', '')
+    await expect(page.locator('#contact a[href="mailto:ssjagtap2016@gmail.com"]')).toHaveCount(1)
+    await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(0)
+  })
+})
+
+
 test('desktop first viewport shows the balanced hero and current experience', async ({ page }) => {
   await page.setViewportSize({ width: 1648, height: 785 })
   await page.goto('/')

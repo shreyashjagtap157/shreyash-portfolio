@@ -27,5 +27,8 @@
       "/api/*"
     ],
     "not_found_handling": "single-page-application"
+  },
+  "vars": {
+    "CONTACT_TO_EMAIL": "ssjagtap2016@gmail.com"
   }
 }

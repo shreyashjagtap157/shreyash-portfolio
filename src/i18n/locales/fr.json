@@ -322,5 +322,15 @@
   "a_1l": "Une spécification ou un diagramme ne prouve pas qu’un comportement est implémenté. Les sémantiques et décisions non résolues ne sont pas devinées.",
   "a_2l": "Un commit ou un build réussi ne prouve pas, à lui seul, le comportement, la compatibilité ou l’aptitude à la livraison.",
   "a_3l": "Le run #295 a réussi les vérifications automatisées, mais le déploiement Cloudflare et les contrôles de production ont été ignorés faute de secret de déploiement. Une CI verte ne prouve pas la production.",
-  "a_4l": "Un rapport est un instantané. Il faut revérifier la branche, les workflows et le service en ligne avant de le considérer comme actuel."
+  "a_4l": "Un rapport est un instantané. Il faut revérifier la branche, les workflows et le service en ligne avant de le considérer comme actuel.",
+  "contact_form_title": "Envoyer un message",
+  "contact_form_name": "Nom",
+  "contact_form_email": "Adresse e-mail",
+  "contact_form_phone": "Téléphone (facultatif)",
+  "contact_form_message": "Message",
+  "contact_form_send": "Envoyer le message",
+  "contact_form_sending": "Envoi en cours…",
+  "contact_form_success": "Votre message a bien été envoyé. Merci de nous avoir contactés.",
+  "contact_form_error": "Votre message n’a pas pu être envoyé pour le moment. Réessayez plus tard ou utilisez le lien e-mail.",
+  "contact_form_privacy": "Votre message et vos coordonnées sont envoyés par e-mail au propriétaire du site. N’incluez aucun mot de passe ni aucune information sensible."
 }

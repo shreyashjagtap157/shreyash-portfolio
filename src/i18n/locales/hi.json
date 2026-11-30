@@ -322,5 +322,15 @@
   "a_1l": "स्पेसिफ़िकेशन या diagram यह साबित नहीं करता कि व्यवहार implement हो चुका है। अनसुलझे semantics और owner decisions का अनुमान न लगाएँ।",
   "a_2l": "सिर्फ commit या सफल build व्यवहार, compatibility या release readiness साबित नहीं करता।",
   "a_3l": "Run #295 में automated verification सफल हुआ, लेकिन deployment secret न होने के कारण Cloudflare deployment और production smoke checks छोड़ दिए गए। Green CI production का प्रमाण नहीं है।",
-  "a_4l": "रिपोर्ट एक समय-विशिष्ट snapshot है। इसे वर्तमान मानने से पहले branch head, workflow और live service फिर जाँचें."
+  "a_4l": "रिपोर्ट एक समय-विशिष्ट snapshot है। इसे वर्तमान मानने से पहले branch head, workflow और live service फिर जाँचें.",
+  "contact_form_title": "संदेश भेजें",
+  "contact_form_name": "नाम",
+  "contact_form_email": "ईमेल पता",
+  "contact_form_phone": "फ़ोन (वैकल्पिक)",
+  "contact_form_message": "संदेश",
+  "contact_form_send": "संदेश भेजें",
+  "contact_form_sending": "भेजा जा रहा है…",
+  "contact_form_success": "आपका संदेश सफलतापूर्वक भेज दिया गया। संपर्क करने के लिए धन्यवाद।",
+  "contact_form_error": "अभी आपका संदेश नहीं भेजा जा सका। बाद में फिर प्रयास करें या ईमेल लिंक का उपयोग करें।",
+  "contact_form_privacy": "आपका संदेश और संपर्क विवरण ईमेल द्वारा साइट के स्वामी को भेजे जाते हैं। पासवर्ड या संवेदनशील जानकारी शामिल न करें।"
 }

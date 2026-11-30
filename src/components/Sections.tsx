@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { MotionControl } from './MotionControl'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
@@ -148,6 +148,7 @@ export function Education() {
 export function Contact() {
   const { t } = useI18n()
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const copyEmail = async () => {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
@@ -155,6 +156,37 @@ export function Contact() {
       setCopyState('copied')
     } catch {
       setCopyState('error')
+    }
+  }
+  const submitContact = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (formState === 'sending') return
+    const form = event.currentTarget
+    const values = new FormData(form)
+    setFormState('sending')
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': crypto.randomUUID(),
+        },
+        body: JSON.stringify({
+          name: String(values.get('name') ?? ''),
+          email: String(values.get('email') ?? ''),
+          phone: String(values.get('phone') ?? ''),
+          message: String(values.get('message') ?? ''),
+          website: String(values.get('website') ?? ''),
+        }),
+      })
+      const result = await response.json().catch(() => null) as { ok?: boolean } | null
+      if (!response.ok || result?.ok !== true) throw new Error('Contact delivery failed')
+      form.reset()
+      setFormState('success')
+    } catch {
+      setFormState('error')
     }
   }
   return (
@@ -177,6 +209,28 @@ export function Contact() {
           <p>{t('contact_intro')}</p>
           <div className="contact-link-group"><a className="contact-external" href={LINKEDIN} target="_blank" rel="noopener noreferrer">{t('contact_linkedin_label')}</a><small>{t('contact_linkedin_description')}</small></div>
           <div className="contact-link-group"><a className="contact-external" href={GITHUB} target="_blank" rel="noopener noreferrer">{t('contact_github_label')}</a><small>{t('contact_github_description')}</small></div>
+          <form id="contact-form" className="contact-form" onSubmit={submitContact} aria-busy={formState === 'sending'}>
+            <h3>{t('contact_form_title')}</h3>
+            <label htmlFor="contact-name">{t('contact_form_name')}</label>
+            <input id="contact-name" name="name" type="text" autoComplete="name" maxLength={100} required />
+            <label htmlFor="contact-email">{t('contact_form_email')}</label>
+            <input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} required />
+            <label htmlFor="contact-phone">{t('contact_form_phone')}</label>
+            <input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} />
+            <label htmlFor="contact-message">{t('contact_form_message')}</label>
+            <textarea id="contact-message" name="message" rows={5} minLength={10} maxLength={5000} required />
+            <label className="contact-honeypot" aria-hidden="true">
+              Website
+              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </label>
+            <p id="contact-privacy-note" className="contact-privacy-note">{t('contact_form_privacy')}</p>
+            <button className="btn contact-submit-button" type="submit" disabled={formState === 'sending'}>
+              {formState === 'sending' ? t('contact_form_sending') : t('contact_form_send')}
+            </button>
+            <p className="contact-form-status" data-state={formState} role="status" aria-live="polite">
+              {formState === 'success' ? t('contact_form_success') : formState === 'error' ? t('contact_form_error') : formState === 'sending' ? t('contact_form_sending') : ''}
+            </p>
+          </form>
         </div>
       </div>
     </Section>

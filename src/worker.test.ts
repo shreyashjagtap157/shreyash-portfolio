@@ -764,3 +764,252 @@ describe('Worker API routing and response security', () => {
     }
   })
 })
+
+
+
+describe('secure contact submission', () => {
+  const assetEnv = { fetch: async () => new Response('asset') }
+  const contactInput = {
+    name: 'Asha <Engineer>',
+    email: 'asha@example.test',
+    phone: '+91 9876543210',
+    message: 'Please contact me about the role. <script>alert(1)</script>',
+    website: '',
+  }
+  const configured = {
+    RESEND_API_KEY: 're_test_key',
+    CONTACT_FROM_EMAIL: 'Portfolio <no-reply@verified.example>',
+    CONTACT_TO_EMAIL: 'owner@example.test',
+  }
+
+  function makeContactRequest(
+    body: unknown = contactInput,
+    options: { origin?: string; ip?: string; idempotencyKey?: string; contentType?: string } = {},
+  ) {
+    const headers = new Headers({
+      'Content-Type': options.contentType ?? 'application/json',
+      'CF-Connecting-IP': options.ip ?? '203.0.113.25',
+    })
+    if (options.origin !== '') headers.set('Origin', options.origin ?? 'https://portfolio.test')
+    if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey)
+    return new Request('https://portfolio.test/api/contact', {
+      method: 'POST',
+      headers,
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    })
+  }
+
+  function createKv() {
+    const values = new Map<string, string>()
+    const writes: { key: string; value: string; expirationTtl?: number }[] = []
+    return {
+      values,
+      writes,
+      async get(key: string) { return values.get(key) ?? null },
+      async put(key: string, value: string, options?: { expirationTtl?: number }) {
+        values.set(key, value)
+        writes.push({ key, value, expirationTtl: options?.expirationTtl })
+      },
+    }
+  }
+
+  it('validates and delivers a sanitized email through the server-side provider adapter', async () => {
+    const originalFetch = globalThis.fetch
+    const kv = createKv()
+    let target = ''
+    let sentHeaders = new Headers()
+    let sentBody: Record<string, unknown> = {}
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      target = String(input)
+      sentHeaders = new Headers(init?.headers)
+      sentBody = JSON.parse(String(init?.body)) as Record<string, unknown>
+      return new Response(JSON.stringify({ id: 're_contact_123' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+    try {
+      const response = await activityWorker.fetch(
+        makeContactRequest(contactInput, { idempotencyKey: 'contact-test-123' }),
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, ...configured },
+      )
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual({ ok: true })
+      expect(target).toBe('https://api.resend.com/emails')
+      expect(sentHeaders.get('Authorization')).toBe('Bearer re_test_key')
+      expect(sentHeaders.get('Idempotency-Key')).toBe('contact-test-123')
+      expect(sentBody).toMatchObject({
+        from: 'Portfolio <no-reply@verified.example>',
+        to: ['owner@example.test'],
+        reply_to: 'asha@example.test',
+      })
+      expect(String(sentBody.text)).toContain('Phone: +91 9876543210')
+      expect(String(sentBody.html)).toContain('&lt;script&gt;')
+      expect(String(sentBody.html)).not.toContain('<script>')
+      expect(kv.writes).toHaveLength(1)
+      expect(kv.writes[0].expirationTtl).toBe(16 * 60)
+      expect(kv.writes[0].key).toMatch(/^contact:rate:v1:[a-f0-9]{64}$/)
+      expect(kv.writes[0].key).not.toContain('203.0.113.25')
+      expect(kv.writes[0].value).not.toContain('asha@example.test')
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('returns 503 without contacting the provider when sender configuration is absent', async () => {
+    const originalFetch = globalThis.fetch
+    const kv = createKv()
+    let providerRequests = 0
+    globalThis.fetch = (async () => {
+      providerRequests += 1
+      return new Response(JSON.stringify({ id: 'should-not-send' }), { status: 200 })
+    }) as typeof fetch
+    try {
+      const response = await activityWorker.fetch(
+        makeContactRequest(),
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, RESEND_API_KEY: configured.RESEND_API_KEY, CONTACT_TO_EMAIL: configured.CONTACT_TO_EMAIL },
+      )
+      expect(response.status).toBe(503)
+      expect(await response.json()).toMatchObject({ ok: false, error: 'delivery_unavailable' })
+      expect(providerRequests).toBe(0)
+      expect(kv.writes).toHaveLength(0)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('rejects cross-origin requests and invalid visitor data before delivery', async () => {
+    const originalFetch = globalThis.fetch
+    let providerRequests = 0
+    globalThis.fetch = (async () => {
+      providerRequests += 1
+      return new Response(JSON.stringify({ id: 'should-not-send' }), { status: 200 })
+    }) as typeof fetch
+    try {
+      const crossOrigin = await activityWorker.fetch(
+        makeContactRequest(contactInput, { origin: 'https://attacker.example' }),
+        { ASSETS: assetEnv, ACTIVITY_KV: createKv(), ...configured },
+      )
+      expect(crossOrigin.status).toBe(403)
+      const invalid = await activityWorker.fetch(
+        makeContactRequest({ ...contactInput, email: 'not-an-email' }),
+        { ASSETS: assetEnv, ACTIVITY_KV: createKv(), ...configured },
+      )
+      expect(invalid.status).toBe(400)
+      expect(await invalid.json()).toMatchObject({ ok: false, error: 'invalid_input' })
+      expect(providerRequests).toBe(0)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('quietly discards honeypot submissions before rate limiting or email delivery', async () => {
+    const originalFetch = globalThis.fetch
+    const kv = createKv()
+    let providerRequests = 0
+    globalThis.fetch = (async () => {
+      providerRequests += 1
+      return new Response(JSON.stringify({ id: 'should-not-send' }), { status: 200 })
+    }) as typeof fetch
+    try {
+      const response = await activityWorker.fetch(
+        makeContactRequest({ ...contactInput, website: 'filled-by-a-bot' }),
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, ...configured },
+      )
+      expect(response.status).toBe(202)
+      expect(await response.json()).toEqual({ ok: true })
+      expect(kv.writes).toHaveLength(0)
+      expect(providerRequests).toBe(0)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('enforces the three-submission fixed window per hashed client address', async () => {
+    const originalFetch = globalThis.fetch
+    const kv = createKv()
+    let providerRequests = 0
+    globalThis.fetch = (async () => {
+      providerRequests += 1
+      return new Response(JSON.stringify({ id: 're_contact_' + providerRequests }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+    try {
+      const statuses: number[] = []
+      for (let index = 0; index < 4; index += 1) {
+        const response = await activityWorker.fetch(
+          makeContactRequest(contactInput, { ip: '203.0.113.77', idempotencyKey: 'contact-window-' + index }),
+          { ASSETS: assetEnv, ACTIVITY_KV: kv, ...configured },
+        )
+        statuses.push(response.status)
+        if (index === 3) expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0)
+      }
+      expect(statuses).toEqual([200, 200, 200, 429])
+      expect(providerRequests).toBe(3)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('fails closed when KV rate limiting is unavailable and hides provider failures', async () => {
+    const originalFetch = globalThis.fetch
+    let providerRequests = 0
+    globalThis.fetch = (async () => {
+      providerRequests += 1
+      return new Response('private provider details', { status: 503 })
+    }) as typeof fetch
+    try {
+      const noKv = {
+        async get() { throw new Error('KV unavailable') },
+        async put() { throw new Error('KV unavailable') },
+      }
+      const blocked = await activityWorker.fetch(
+        makeContactRequest(),
+        { ASSETS: assetEnv, ACTIVITY_KV: noKv, ...configured },
+      )
+      expect(blocked.status).toBe(503)
+      expect(providerRequests).toBe(0)
+
+      const kv = createKv()
+      const failed = await activityWorker.fetch(
+        makeContactRequest(),
+        { ASSETS: assetEnv, ACTIVITY_KV: kv, ...configured },
+      )
+      const failureBody = await failed.json()
+      expect(failed.status).toBe(502)
+      expect(failureBody).toMatchObject({ ok: false, error: 'delivery_failed' })
+      expect(JSON.stringify(failureBody)).not.toContain('private provider details')
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
+  it('rejects oversized, non-JSON and malformed requests with bounded responses', async () => {
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = (async () => {
+      throw new Error('Invalid request must not call the provider')
+    }) as typeof fetch
+    try {
+      const oversizedBody = JSON.stringify({ ...contactInput, message: 'x'.repeat(17_000) })
+      const oversized = await activityWorker.fetch(
+        makeContactRequest(oversizedBody),
+        { ASSETS: assetEnv, ACTIVITY_KV: createKv(), ...configured },
+      )
+      expect(oversized.status).toBe(413)
+      const nonJson = await activityWorker.fetch(
+        makeContactRequest(contactInput, { contentType: 'text/plain' }),
+        { ASSETS: assetEnv, ACTIVITY_KV: createKv(), ...configured },
+      )
+      expect(nonJson.status).toBe(415)
+      const malformed = await activityWorker.fetch(
+        makeContactRequest('{not json'),
+        { ASSETS: assetEnv, ACTIVITY_KV: createKv(), ...configured },
+      )
+      expect(malformed.status).toBe(400)
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+})

@@ -322,5 +322,15 @@
   "a_1l": "Eine Spezifikation oder ein Diagramm beweist kein implementiertes Verhalten. Offene Semantik und fehlende Entscheidungen werden nicht erraten.",
   "a_2l": "Ein Commit oder erfolgreicher Build allein beweist weder korrektes Verhalten noch Kompatibilität oder Release-Reife.",
   "a_3l": "Run #295 bestand die automatisierten Prüfungen; Cloudflare-Deployment und Produktions-Smoke-Tests wurden jedoch wegen des fehlenden Deployment-Secrets übersprungen. Grüne CI beweist keinen Produktionsbetrieb.",
-  "a_4l": "Ein Bericht ist eine Momentaufnahme. Vor einer aktuellen Aussage müssen Branch-Stand, Workflows und Live-Dienst erneut geprüft."
+  "a_4l": "Ein Bericht ist eine Momentaufnahme. Vor einer aktuellen Aussage müssen Branch-Stand, Workflows und Live-Dienst erneut geprüft.",
+  "contact_form_title": "Nachricht senden",
+  "contact_form_name": "Name",
+  "contact_form_email": "E-Mail-Adresse",
+  "contact_form_phone": "Telefon (optional)",
+  "contact_form_message": "Nachricht",
+  "contact_form_send": "Nachricht senden",
+  "contact_form_sending": "Wird gesendet…",
+  "contact_form_success": "Ihre Nachricht wurde erfolgreich gesendet. Vielen Dank!",
+  "contact_form_error": "Ihre Nachricht konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder nutzen Sie den E-Mail-Link.",
+  "contact_form_privacy": "Ihre Nachricht und Kontaktdaten werden per E-Mail an den Website-Inhaber gesendet. Geben Sie keine Passwörter oder sensiblen Informationen an."
 }

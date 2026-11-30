@@ -322,5 +322,15 @@
   "a_1l": "स्पेसिफिकेशन किंवा diagram मुळे वर्तन implement झाले आहे हे सिद्ध होत नाही. न सुटलेले semantics किंवा मालकाचे निर्णय अंदाजाने भरू नका.",
   "a_2l": "फक्त commit किंवा यशस्वी build मुळे वर्तन, compatibility किंवा release readiness सिद्ध होत नाही.",
   "a_3l": "Run #295 मध्ये automated verification यशस्वी झाले; परंतु deployment secret नसल्याने Cloudflare deployment आणि production smoke checks वगळले गेले. Green CI म्हणजे production पुरावा नाही.",
-  "a_4l": "अहवाल हा त्या वेळेचा snapshot असतो. तो वर्तमान मानण्यापूर्वी branch head, workflow आणि live service पुन्हा तपासा."
+  "a_4l": "अहवाल हा त्या वेळेचा snapshot असतो. तो वर्तमान मानण्यापूर्वी branch head, workflow आणि live service पुन्हा तपासा.",
+  "contact_form_title": "संदेश पाठवा",
+  "contact_form_name": "नाव",
+  "contact_form_email": "ईमेल पत्ता",
+  "contact_form_phone": "फोन (ऐच्छिक)",
+  "contact_form_message": "संदेश",
+  "contact_form_send": "संदेश पाठवा",
+  "contact_form_sending": "पाठवत आहे…",
+  "contact_form_success": "तुमचा संदेश यशस्वीपणे पाठवला गेला. संपर्क केल्याबद्दल धन्यवाद.",
+  "contact_form_error": "सध्या तुमचा संदेश पाठवता आला नाही. नंतर पुन्हा प्रयत्न करा किंवा ईमेल लिंक वापरा.",
+  "contact_form_privacy": "तुमचा संदेश आणि संपर्क तपशील साइटच्या मालकाला ईमेलने पाठवले जातात. पासवर्ड किंवा संवेदनशील माहिती समाविष्ट करू नका."
 }

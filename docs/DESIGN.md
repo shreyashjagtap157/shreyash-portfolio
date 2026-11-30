@@ -278,9 +278,10 @@ The permanent methodology is **Specify → Build → Verify → Report**. It mus
 
 ### Contact form, header and footer
 
-- The contact section must let a visitor submit Name, Email, Phone and Message. Treat the visitor's Phone as their contact detail, not the portfolio owner's phone. Make it optional by default unless the user later specifies otherwise.
-- The form must genuinely submit using a secure server-side path, preferably integrated with the existing Worker architecture after inspecting it. A frontend-only success toast is not real submission.
-- Keep provider credentials server-side, validate and bound all input, apply abuse protection/rate limits and provide accessible pending/success/failure states. Document setup and data handling.
+- The contact section lets a visitor submit Name, Email, optional Phone and Message; the phone field is the visitor's contact detail, never the portfolio owner's number.
+- The React form posts to the same-origin `POST /api/contact` Worker endpoint. The Worker validates bounded JSON, checks the Origin, uses a honeypot and the existing KV binding for a three-per-15-minute best-effort fixed-window limit, then sends through a server-side Resend adapter. It returns 503 until the Resend API key and verified sender address are configured; it never fabricates a success state.
+- Resend credentials remain Worker secrets. The Worker does not persist submitted fields or log message content; KV stores only a hashed IP key and counter. The visitor is told the message and contact details are sent by email and should not include sensitive information.
+- Keep the direct mailto action visible as the no-JavaScript/provider-unavailable fallback. Provide accessible pending, actual success and recoverable failure states, and preserve visitor input when delivery fails.
 - Header: logo/name, core navigation, one Settings/Preferences button and one Contact action. Mobile navigation must remain usable and accessible.
 - Footer: identity, essential links, confirmed professional profiles, source link where appropriate, last-updated information and a compact motion control. Keep the optional console/easter egg out of the main content flow.
 

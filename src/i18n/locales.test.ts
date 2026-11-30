@@ -174,4 +174,19 @@ describe('portfolio content integrity', () => {
     expect(en.reader_hero_overview).toContain('experience')
   })
 
+  it('provides the secure contact form labels and delivery states in all five locales', () => {
+    const dictionaries = { en, de, fr, hi, mr }
+    const keys = [
+      'contact_form_title', 'contact_form_name', 'contact_form_email', 'contact_form_phone',
+      'contact_form_message', 'contact_form_send', 'contact_form_sending',
+      'contact_form_success', 'contact_form_error', 'contact_form_privacy',
+    ] as const
+    for (const [language, dictionary] of Object.entries(dictionaries)) {
+      for (const key of keys) {
+        expect(dictionary[key], language + ':' + key).toBeTruthy()
+        expect(dictionary[key], language + ':' + key).not.toBe(key)
+      }
+    }
+  })
+
 })

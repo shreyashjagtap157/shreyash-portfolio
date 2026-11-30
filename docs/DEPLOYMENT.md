@@ -43,6 +43,32 @@ Paste the token at the hidden prompt. Never put it in source, a workflow YAML li
 
 The cached successful activity snapshot is retained for seven days in `ACTIVITY_KV`; freshness remains five minutes. Partial or failed upstream payloads must not overwrite the last successful snapshot. The UI distinguishes a fresh partial response from a stale cached fallback.
 
+## Secure contact form delivery
+
+The contact form posts JSON to the same-origin Worker route `POST /api/contact`. The Worker validates and bounds the payload, checks the same-origin `Origin`, quietly discards the honeypot field, applies a three-submission / 15-minute fixed-window rate limit through the existing `ACTIVITY_KV` namespace, then sends the message through the Resend Email API. The form only reports success after Resend returns a successful message identifier. Provider errors return a generic failure; visitor content, email addresses and phone numbers are never written to logs or KV.
+
+### Required Worker configuration
+
+The public destination is configured as `CONTACT_TO_EMAIL` in `wrangler.jsonc`. The following two values must be configured as Worker secrets after a sender domain has been verified with Resend:
+
+```bash
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put CONTACT_FROM_EMAIL
+```
+
+At each hidden prompt, provide the Resend API key and the exact verified sender address (or display-name form) that Resend authorizes. Do not put either value in source control, chat, build variables or browser code. The destination address is public portfolio contact data; it is not a secret.
+
+The current Cloudflare account inspection on 30 November 2026 found no configured zones/domains, no Email Sending binding, and no contact Worker secrets. Therefore the endpoint intentionally returns HTTP 503 until both secrets are installed and the sender domain has been verified. The existing `mailto:` link remains available as the fallback. Do not claim that website submissions are being delivered before provider setup and a real delivery test pass.
+
+### Abuse control and data handling
+
+- Name: 2–100 characters; email: valid address, maximum 254 characters; phone: optional, maximum 40 characters; message: 10–5,000 characters. The JSON request body is limited to 16 KiB.
+- The honeypot is ignored without a provider request. Cross-origin requests are rejected.
+- The fixed-window limit is three valid attempts per 15 minutes per Cloudflare-provided client IP. KV stores only a SHA-256 digest key and a window counter; it does not store the original IP or submitted fields.
+- KV is eventually consistent and its read/modify/write sequence is not atomic. Treat this as best-effort abuse reduction, not a globally strict quota. If KV is unavailable, the Worker fails closed with HTTP 503.
+- Email content is sent to the configured destination through Resend. The portfolio Worker does not retain message bodies or sender contact details. Resend processes the email as the delivery provider and applies its own service retention/processing terms; the site should not promise that the provider stores no message data.
+- Provider failures and timeouts return HTTP 502 with a generic status. Logs contain only a provider status or coarse network/timeout classification, never message content or personal fields.
+
 ## Build outputs
 
 The build produces these files in `dist/`:

@@ -7,6 +7,9 @@ interface Env {
   ASSETS: AssetFetcher
   ACTIVITY_KV?: ActivityKV
   GITHUB_TOKEN?: string
+  RESEND_API_KEY?: string
+  CONTACT_FROM_EMAIL?: string
+  CONTACT_TO_EMAIL?: string
 }
 
 type Contribution = { date: string; level: number }
@@ -501,9 +504,246 @@ async function githubActivity(request: Request, env: Env): Promise<Response> {
   return jsonResponse(payload)
 }
 
+
+const CONTACT_MAX_BODY_BYTES = 16 * 1024
+const CONTACT_RATE_LIMIT = 3
+const CONTACT_RATE_WINDOW_MS = 15 * 60 * 1000
+const CONTACT_PROVIDER_TIMEOUT_MS = 8 * 1000
+
+type ContactInput = { name: string; email: string; phone: string; message: string }
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+async function readContactJson(request: Request): Promise<
+  { ok: true; value: unknown } | { ok: false; status: number }
+> {
+  const declaredLength = request.headers.get('content-length')
+  if (declaredLength !== null) {
+    const length = Number(declaredLength)
+    if (!Number.isSafeInteger(length) || length < 0) return { ok: false, status: 400 }
+    if (length > CONTACT_MAX_BODY_BYTES) return { ok: false, status: 413 }
+  }
+  if (!request.body) return { ok: false, status: 400 }
+
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    while (true) {
+      const part = await reader.read()
+      if (part.done) break
+      if (!part.value) continue
+      total += part.value.byteLength
+      if (total > CONTACT_MAX_BODY_BYTES) {
+        await reader.cancel()
+        return { ok: false, status: 413 }
+      }
+      chunks.push(part.value)
+    }
+  } catch {
+    return { ok: false, status: 400 }
+  }
+
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  try {
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    return { ok: true, value: JSON.parse(decoded) as unknown }
+  } catch {
+    return { ok: false, status: 400 }
+  }
+}
+
+function isValidContactEmail(value: string): boolean {
+  if (value.length > 254 || /[\s\r\n\x00-\x1f\x7f<>]/.test(value)) return false
+  return /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(value)
+}
+
+function configuredEmailAddress(value: string | undefined): string | null {
+  if (!value || /[\r\n\x00-\x1f\x7f]/.test(value)) return null
+  const candidate = value.trim()
+  const match = /^(?:[^<>]*<([^<>]+)>|([^<>]+))$/.exec(candidate)
+  const address = (match?.[1] ?? match?.[2] ?? '').trim()
+  return isValidContactEmail(address) ? candidate : null
+}
+
+function parseContactInput(value: Record<string, unknown>): ContactInput | null {
+  const name = typeof value.name === 'string' ? value.name.trim() : ''
+  const email = typeof value.email === 'string' ? value.email.trim() : ''
+  const phone = typeof value.phone === 'string' ? value.phone.trim() : ''
+  const message = typeof value.message === 'string' ? value.message.trim() : ''
+
+  if (name.length < 2 || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) return null
+  if (!isValidContactEmail(email)) return null
+  if (phone.length > 40 || (phone.length > 0 && !/^[+()\d.\-\s]+$/.test(phone))) return null
+  if (message.length < 10 || message.length > 5000 ||
+    /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(message)) return null
+  return { name, email, phone, message }
+}
+
+function escapeContactHtml(value: string): string {
+  return value.replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+async function contactRateLimit(
+  kv: ActivityKV,
+  ipAddress: string,
+  now = Date.now(),
+): Promise<{ allowed: true } | { allowed: false; retryAfter: number }> {
+  const normalizedIp = ipAddress.trim()
+  if (!normalizedIp || normalizedIp.length > 80) throw new Error('Missing trusted client address')
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalizedIp))
+  const digestHex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+  const key = 'contact:rate:v1:' + digestHex
+  const windowStart = Math.floor(now / CONTACT_RATE_WINDOW_MS) * CONTACT_RATE_WINDOW_MS
+  const stored = await kv.get(key, { type: 'text', cacheTtl: 30 })
+
+  let count = 0
+  if (stored) {
+    try {
+      const parsed: unknown = JSON.parse(stored)
+      if (isPlainObject(parsed) && parsed.windowStart === windowStart &&
+        Number.isInteger(parsed.count) && typeof parsed.count === 'number' && parsed.count >= 0) {
+        count = parsed.count
+      }
+    } catch {
+      count = 0
+    }
+  }
+
+  if (count >= CONTACT_RATE_LIMIT) {
+    return {
+      allowed: false,
+      retryAfter: Math.max(1, Math.ceil((windowStart + CONTACT_RATE_WINDOW_MS - now) / 1000)),
+    }
+  }
+
+  await kv.put(key, JSON.stringify({ windowStart, count: count + 1 }), {
+    expirationTtl: Math.ceil(CONTACT_RATE_WINDOW_MS / 1000) + 60,
+  })
+  return { allowed: true }
+}
+
+async function submitContact(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
+  if (request.headers.get('origin') !== url.origin) {
+    return jsonResponse({ ok: false, error: 'origin_not_allowed' }, 403)
+  }
+  const contentType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
+  if (contentType !== 'application/json') {
+    return jsonResponse({ ok: false, error: 'unsupported_media_type' }, 415)
+  }
+
+  const body = await readContactJson(request)
+  if (!body.ok) {
+    return jsonResponse({ ok: false, error: body.status === 413 ? 'payload_too_large' : 'invalid_json' }, body.status)
+  }
+  if (!isPlainObject(body.value)) return jsonResponse({ ok: false, error: 'invalid_input' }, 400)
+
+  // The honeypot is a quiet no-op; it never reaches KV or the mail provider.
+  if (typeof body.value.website === 'string' && body.value.website.trim().length > 0) {
+    return jsonResponse({ ok: true }, 202)
+  }
+
+  const contact = parseContactInput(body.value)
+  if (!contact) return jsonResponse({ ok: false, error: 'invalid_input' }, 400)
+
+  const sender = configuredEmailAddress(env.CONTACT_FROM_EMAIL)
+  const recipient = configuredEmailAddress(env.CONTACT_TO_EMAIL)
+  if (!env.RESEND_API_KEY || !sender || !recipient) {
+    return jsonResponse({ ok: false, error: 'delivery_unavailable' }, 503)
+  }
+  if (!env.ACTIVITY_KV) return jsonResponse({ ok: false, error: 'rate_limit_unavailable' }, 503)
+
+  let rate: { allowed: true } | { allowed: false; retryAfter: number }
+  try {
+    const clientIp = request.headers.get('CF-Connecting-IP') ?? ''
+    rate = await contactRateLimit(env.ACTIVITY_KV, clientIp)
+  } catch {
+    return jsonResponse({ ok: false, error: 'rate_limit_unavailable' }, 503)
+  }
+  if (!rate.allowed) {
+    return jsonResponse({ ok: false, error: 'rate_limited' }, 429, { 'Retry-After': String(rate.retryAfter) })
+  }
+
+  const rawIdempotencyKey = request.headers.get('idempotency-key') ?? ''
+  const idempotencyKey = /^[A-Za-z0-9._:-]{1,128}$/.test(rawIdempotencyKey)
+    ? rawIdempotencyKey
+    : crypto.randomUUID()
+  const safeName = escapeContactHtml(contact.name)
+  const safeEmail = escapeContactHtml(contact.email)
+  const safePhone = escapeContactHtml(contact.phone || 'Not provided')
+  const safeMessage = escapeContactHtml(contact.message).replace(/\r\n|\r|\n/g, '<br>')
+  const text = [
+    'Name: ' + contact.name,
+    'Email: ' + contact.email,
+    'Phone: ' + (contact.phone || 'Not provided'),
+    '',
+    contact.message,
+  ].join('\n')
+  const html = '<h2>Portfolio contact submission</h2>' +
+    '<p><strong>Name:</strong> ' + safeName + '</p>' +
+    '<p><strong>Email:</strong> ' + safeEmail + '</p>' +
+    '<p><strong>Phone:</strong> ' + safePhone + '</p>' +
+    '<p><strong>Message:</strong><br>' + safeMessage + '</p>'
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + env.RESEND_API_KEY,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: sender,
+        to: [recipient],
+        reply_to: contact.email,
+        subject: 'Portfolio contact from ' + contact.name,
+        text,
+        html,
+      }),
+      signal: AbortSignal.timeout(CONTACT_PROVIDER_TIMEOUT_MS),
+    })
+    if (!response.ok) {
+      console.warn('[portfolio-contact] email provider rejected submission', { status: response.status })
+      return jsonResponse({ ok: false, error: 'delivery_failed' }, 502)
+    }
+
+    const providerResult: unknown = await response.json().catch(() => null)
+    if (!isPlainObject(providerResult) || typeof providerResult.id !== 'string' || !providerResult.id) {
+      console.warn('[portfolio-contact] email provider returned an unexpected response')
+      return jsonResponse({ ok: false, error: 'delivery_failed' }, 502)
+    }
+    return jsonResponse({ ok: true })
+  } catch (error) {
+    console.warn('[portfolio-contact] email provider request failed', {
+      kind: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network',
+    })
+    return jsonResponse({ ok: false, error: 'delivery_failed' }, 502)
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+
+    if (url.pathname === '/api/contact') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405, { Allow: 'POST' })
+      }
+      return submitContact(request, env)
+    }
 
     if (url.pathname === '/api/github/activity') {
       if (request.method !== 'GET') {

@@ -708,3 +708,19 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
 @media(prefers-reduced-motion:reduce){
  html[data-motion=full] *{animation-name:initial!important;animation-duration:.24s!important;transition-property:all!important;transition-duration:.24s!important;scroll-behavior:smooth!important}
 }
+
+
+/* Contact form: hidden without JavaScript; the existing mailto action remains the fallback. */
+.contact-form{display:none;gap:.7rem;padding-top:1rem;margin-top:1rem;border-top:1px solid var(--line)}
+.js .contact-form{display:grid}
+.contact-form h3{margin:0;font-size:1rem}
+.contact-form>label:not(.contact-honeypot){display:grid;gap:.35rem;color:var(--mut);font-size:.8rem}
+.contact-form input:not([type=checkbox]),.contact-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:var(--ctl);padding:.65rem .75rem;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem}
+.contact-form textarea{min-height:8rem;resize:vertical;line-height:1.55}
+.contact-form input:focus-visible,.contact-form textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-color:var(--ac)}
+.contact-form .contact-honeypot{position:absolute!important;inset-inline-start:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.contact-privacy-note{margin:0;color:var(--mut);font-size:.76rem;line-height:1.55}
+.contact-submit-button{justify-self:start}
+.contact-submit-button:disabled{opacity:.65;cursor:wait}
+.contact-form-status{min-height:1.4em;margin:0;color:var(--mut);font-size:.8rem;line-height:1.5}
+.contact-form-status[data-state=success]{color:var(--ac2)}
