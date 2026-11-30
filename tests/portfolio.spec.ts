@@ -326,7 +326,9 @@ test('case studies cover implemented and actively developed projects', async ({ 
 
   test('project visuals are diagrams rather than initial-based placeholders', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('.project-card .project-diagram')).toHaveCount(14)
+    // Six projects have bespoke diagrams; the other eight keep the restrained generic map.
+    await expect(page.locator('.project-card .project-art')).toHaveCount(6)
+    await expect(page.locator('.project-card .project-diagram')).toHaveCount(8)
     await expect(page.locator('.project-card .visual-symbol')).toHaveCount(0)
   })
 
