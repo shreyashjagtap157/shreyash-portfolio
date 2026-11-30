@@ -8,7 +8,7 @@ test('system explorer shows a different set of components for each system', asyn
     if (system) await page.getByRole('button', { name: system, exact: true }).click()
     counts.push(await page.locator('.explorer-nodes .explorer-node').count())
   }
-  await pick('Languages', 'Omni')
+  await pick('Languages')
   await pick('Platforms', 'AetherOS')
   await pick('Agents', 'NexusAgent')
   await pick('Agents', 'Kilo Code fork')
