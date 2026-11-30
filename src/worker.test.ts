@@ -671,6 +671,66 @@ describe('GitHub activity KV persistence', () => {
 
 
 describe('Worker API routing and response security', () => {
+  it('returns public Atom pushes as partial activity when GraphQL credentials are absent', async () => {
+    const atomFeed = `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>tag:github.com,2008:push/26621893235</id>
+    <published>2026-11-09T05:24:27Z</published>
+    <content type="html"><![CDATA[
+      <a class="branch-name" href="/owner/project/tree/main">main</a>
+      <a href="/owner/project/commit/0123456789abcdef0123456789abcdef01234567">0123456</a>
+      <blockquote>Public push while calendar credentials are unavailable</blockquote>
+    ]]></content>
+  </entry>
+</feed>`
+    const originalFetch = globalThis.fetch
+    const requests: string[] = []
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const target = String(input)
+      requests.push(target)
+      if (target !== 'https://github.com/shreyashjagtap157.atom') {
+        throw new Error('Unexpected upstream request: ' + target)
+      }
+      return new Response(atomFeed, {
+        status: 200,
+        headers: { 'Content-Type': 'application/atom+xml' },
+      })
+    }) as typeof fetch
+
+    try {
+      const response = await activityWorker.fetch(
+        new Request('https://portfolio.test/api/github/activity'),
+        { ASSETS: { fetch: async () => new Response('asset') } },
+      )
+      const body = await response.json() as {
+        contributions: unknown[]
+        summary: string
+        pushes: { repo: string; branch: string; message: string; url: string | null }[]
+        partial: boolean
+        stale: boolean
+      }
+      expect(response.status).toBe(200)
+      expect(body).toMatchObject({
+        contributions: [],
+        summary: '',
+        partial: true,
+        stale: false,
+      })
+      expect(body.pushes).toEqual([{
+        id: '26621893235',
+        repo: 'owner/project',
+        createdAt: '2026-11-09T05:24:27Z',
+        branch: 'main',
+        message: 'Public push while calendar credentials are unavailable',
+        url: 'https://github.com/owner/project/commit/0123456789abcdef0123456789abcdef01234567',
+      }])
+      expect(requests).toEqual(['https://github.com/shreyashjagtap157.atom'])
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
+
   it('returns a secured JSON 404 for unknown API paths instead of the SPA document', async () => {
     const response = await activityWorker.fetch(
       new Request('https://portfolio.test/api/not-a-route'),

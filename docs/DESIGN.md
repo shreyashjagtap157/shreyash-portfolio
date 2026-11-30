@@ -44,14 +44,16 @@ English, Hindi, Marathi, German, and French are manually maintained. Every user-
 
 ## GitHub activity architecture
 
-The UI requests same-origin `/api/github/activity`. The Cloudflare Worker fetches GitHub's publicly rendered profile contribution fragment and the public user Atom timeline (`https://github.com/<username>.atom`), extracts dated contribution levels and the calendar summary, filters Atom entries to push events only, validates/sanitizes the data, and returns normalized JSON. Important privacy distinction: if the profile owner's **Private contributions** setting is enabled, GitHub's public calendar includes anonymized daily counts from private/internal repositories. The Worker stores only the calendar's dates, intensity levels, and summary; it does not fetch private repository names or private event details. The recent-push feed retains only push entries from GitHub's public user timeline; other timeline activity types are ignored. Do not describe the combined feed as strictly public-repository-only unless the profile setting is disabled. See [GitHub's profile contributions reference](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference).
+The UI requests same-origin `/api/github/activity`. The Cloudflare Worker uses the server-side `GITHUB_TOKEN` secret to query GitHub GraphQL `user(login: ...).contributionsCollection.contributionCalendar` for dated contribution levels and the annual total. It separately reads the public user Atom timeline (`https://github.com/<username>.atom`) and retains validated push entries only. The Worker normalizes both sources and returns the contribution calendar, summary and recent public pushes as JSON; the browser never receives the token.
 
-- Store the last fully refreshed result in Cloudflare KV for up to six hours; partial or failed refreshes must never overwrite it.
-- Consider activity fresh for five minutes.
-- Use the last successful payload as a visibly marked stale fallback when an upstream source fails.
+Privacy boundaries differ by source. The GitHub GraphQL documentation states that contributions from private and internal repositories are included only with the optional `read:user` scope. Whether anonymized private contribution counts appear on the profile is also governed by the owner's **Private contributions** visibility setting. When included, the Worker stores only daily dates/intensity levels and the aggregate summary; it does not request or retain private repository names or private event details. The Atom timeline remains a public push-only feed. Do not describe the combined view as strictly public-repository-only when anonymized private contribution counts may be enabled. See [GitHub's GraphQL Users reference](https://docs.github.com/en/graphql/reference/users) and [profile contribution visibility settings](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings).
+
+- Store the last fully refreshed result in Cloudflare KV for up to **seven days**. This supersedes the older six-hour retention note and matches the current Worker constant, persistence test and deployment guide. Partial or failed refreshes must never overwrite it.
+- Consider a successful activity snapshot fresh for five minutes.
+- Use the last successful payload as a visibly marked stale fallback when an upstream source fails; distinguish that from a fresh but incomplete response when one source is unavailable.
 - Use an eight-second timeout for GitHub requests.
-- Throttle all automatic and manual upstream refresh attempts to one request per minute per Worker KV view; do not repeatedly retry GitHub on every visitor request while the cache is stale.
-- Handle partial, empty, malformed, rate-limited, and unavailable upstream responses without fabricated data.
+- Throttle all automatic and manual upstream refresh attempts to one request per minute per Worker KV view. The marker is best-effort because KV is eventually consistent, not a globally atomic rate limiter.
+- Handle partial, empty, malformed, rate-limited and unavailable upstream responses without fabricated data.
 - No client-side GitHub token or external contribution-image/chart service.
 
 ## Security and privacy

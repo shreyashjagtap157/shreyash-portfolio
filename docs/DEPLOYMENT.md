@@ -31,17 +31,17 @@ The CI workflow references the secret and reports a warning rather than silently
 
 ## Required Worker secret for the contribution calendar
 
-The Worker uses GitHub GraphQL `user(login: ...).contributionsCollection.contributionCalendar`. The GraphQL API requires authentication. The connected Cloudflare Worker currently has no GitHub token secret, so the contribution calendar remains unavailable/partial until a read-only token is configured.
+The Worker authenticates the GitHub GraphQL `user(login: ...).contributionsCollection.contributionCalendar` query with the server-side `GITHUB_TOKEN` secret. The last repository operational note recorded that this secret was not configured; verify the current Worker secret list in Cloudflare before treating the contribution calendar as live. Without the token, the GraphQL calendar source is unavailable. A valid public Atom feed may still produce a visibly partial push-only response; when neither source nor a last-good cache is available, the endpoint returns an unavailable response.
 
-Create a least-privilege GitHub token that can read the account's public profile/contribution data, then set it on the existing Worker:
+Create a narrowly scoped GitHub token that can authenticate the GraphQL request, then set it on the existing Worker:
 
 ```bash
 npx wrangler secret put GITHUB_TOKEN
 ```
 
-Paste the token at the hidden prompt. Never put it in source, a workflow YAML literal, build-time variables, a browser bundle, logs, or a commit. The Worker forwards it only to `api.github.com/graphql`; the browser talks only to the same-origin Worker endpoint. Recent public push events remain sourced from the public user Atom feed.
+Paste the token at the hidden prompt. Never put it in source, a workflow YAML literal, build-time variables, a browser bundle, logs, or a commit. The Worker forwards it only to `api.github.com/graphql`; the browser talks only to the same-origin Worker endpoint. Recent public push events remain sourced from the public user Atom feed. Do not grant repository access solely for this calendar. GitHub documents that private/internal contributions require the optional `read:user` scope; use it only if the owner wants anonymized private contribution counts and has enabled their profile's **Private contributions** setting. No private repository names or event details are queried or stored. See [GitHub's GraphQL Users reference](https://docs.github.com/en/graphql/reference/users) and [profile contribution visibility settings](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings).
 
-The cached successful activity snapshot is retained for seven days in `ACTIVITY_KV`; freshness remains five minutes. Partial or failed upstream payloads must not overwrite the last successful snapshot.
+The cached successful activity snapshot is retained for seven days in `ACTIVITY_KV`; freshness remains five minutes. Partial or failed upstream payloads must not overwrite the last successful snapshot. The UI distinguishes a fresh partial response from a stale cached fallback.
 
 ## Build outputs
 
