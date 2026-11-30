@@ -1,5 +1,6 @@
 (() => {
   const root = document.documentElement;
+  root.classList.add('js');
   const themes = {
     void: '#070b10',
     orbital: '#05030f',

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Projects } from './components/Projects'
+import { Publications } from './components/Publications'
 import { Approach, CaseStudy, Contact, Education, Experience, Footer, Skills } from './components/Sections'
 import { type ReaderViewId } from './components/ReaderView'
 import { useI18n } from './i18n/I18nProvider'
@@ -70,6 +71,7 @@ export default function App() {
           ]
         : [
             <Experience key="experience" />,
+            <Education key="education" />,
             <Projects key="projects" />,
             <CaseStudy key="case-study" />,
             <Skills key="skills" />,
@@ -84,6 +86,7 @@ export default function App() {
       <main id="main" className="container" data-reader-view={readerView}>
         <Hero readerView={readerView} />
         {sections}
+        <Publications />
         <Contact />
       </main>
       <Footer />

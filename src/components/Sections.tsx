@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { MotionControl } from './MotionControl'
 import { usePrefs } from '../theme/PrefsProvider'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
 import { RESUME, EMAIL, LINKEDIN, GITHUB, NAME } from '../data/profile'
 import { useI18n } from '../i18n/I18nProvider'
+import { Timeline, type TimelineEntry } from './Timeline'
+import { CERTIFICATIONS, visibleEducation } from '../data/credentials'
+
+const EXPERIENCE_IDS = ['e1', 'e2', 'e3'] as const
 
 export function CaseStudy() {
   const { t } = useI18n()
@@ -87,39 +91,42 @@ export function Approach() {
 
 export function Experience() {
   const { t } = useI18n()
+  const entries: TimelineEntry[] = EXPERIENCE_IDS.map((entry, index) => ({
+    id: entry, when: t(entry + 'k'), title: t(entry + 't'), body: t(entry + 'd'), current: index === 0,
+  }))
   return (
     <Section id="exp" title={t('e_h')} lead={t('experience_lead')}>
-      <div className="experience-timeline">
-        {['e1', 'e2', 'e3'].map((entry, index) => (
-          <article className="experience-item" key={entry}>
-            <div className="experience-marker" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-            <div className="experience-content">
-              <div className="experience-date">{t(`${entry}k`)}</div>
-              <h3>{t(`${entry}t`)}</h3>
-              <p>{t(`${entry}d`)}</p>
-            </div>
-          </article>
-        ))}
-      </div>
+      <Timeline entries={entries} label={t('e_h')} itemClass="experience-item" />
     </Section>
   )
 }
 
 export function Education() {
   const { t } = useI18n()
+  const entries: TimelineEntry[] = visibleEducation().map(record => ({
+    id: record.id,
+    when: record.i18n ? t(record.i18n + 'd') : record.when ?? '',
+    title: record.i18n ? t(record.i18n + 't') : record.title ?? '',
+  }))
   return (
     <Section id="education" title={t('education_heading')}>
-      <div className="education-grid">
-        <article className="education-card">
-          <span className="education-kicker">{t('e4k')}</span>
-          <h3>{t('e4t')}</h3>
-          <p>{t('e4d')}</p>
-        </article>
-        <article className="education-card">
-          <span className="education-kicker">{t('e5k')}</span>
-          <h3>{t('e5t')}</h3>
-          <p>{t('e5d')}</p>
-        </article>
+      <div className="edu-layout">
+        <div>
+          <h3 className="edu-heading">{t('e4k')}</h3>
+          <Timeline entries={entries} label={t('e4k')} itemClass="education-item" />
+        </div>
+        <div>
+          <h3 className="edu-heading">{t('e5k')}</h3>
+          <ul className="cert-list">
+            {CERTIFICATIONS.map((cert, index) => (
+              <li key={cert.id} className="cert-item" style={{ '--i': index } as CSSProperties}>
+                <span className="cert-check" aria-hidden="true">✓</span>
+                <span className="cert-title" translate="no">{cert.title}</span>
+                <small>{t('e5t')}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </Section>
   )

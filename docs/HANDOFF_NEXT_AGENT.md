@@ -1,0 +1,108 @@
+# Portfolio Foundation — Next-Agent Handoff
+
+**Repository:** https://github.com/shreyashjagtap157/shreyash-portfolio  
+**Base:** main at 4991405aae3ac50b1903ec8d042beec71a08ad1c (29 November 2026)  
+**Work branch:** redesign/foundation  
+**Scope:** Per-system hero explorer, reusable experience/education timeline, education/course records, reserved research-publication structure, reveal/motion tokens and localized public-surface assertion.
+
+## Read first
+
+1. docs/PORTFOLIO_HANDOFF.md — canonical project history, owner requirements, previous verification and execution backlog.
+2. docs/DESIGN.md — approved visual, architecture, accessibility and interaction requirements.
+3. README.md — stack, commands, build architecture and deployment.
+4. This file — foundation changes and next gates.
+
+This handoff supplements the canonical documents; it does not replace them. Reconcile live main, branch commits, GitHub Actions and production state before further implementation.
+
+## Owner and content requirements
+
+- Professional identity: **Shreyash Satish Jagtap**. The handle shocked_warrior is a gaming identity, not the professional portfolio name.
+- The portfolio must serve technical hiring managers, recruiters and general visitors. Reader modes affect content order and emphasis, never facts, project maturity or source links.
+- Present research, architecture, implementation, verification and project maturity separately. A specification, prototype, alpha and production-qualified product are not interchangeable.
+- The owner wants a distinctive modern semantic design system, purposeful interaction and animation, and concrete quality controls. Translate “space/military/enterprise grade” into measurable engineering properties; do not claim certification or compliance without independent evidence.
+- Preserve the existing four themes, density controls, reader modes, five locales, accessibility behavior, strict CSP, no-tracker requirement, privacy safeguards and initial-route gzip budget under 150 KiB.
+- Use parthghayal.com only as an information-architecture reference. Never copy another person's biography, metrics, text, projects or personal story.
+- Previous generated HTML and image concepts were rejected. Do not reuse or imitate them; use the live portfolio and approved design specification as the design baseline.
+- Never publish a phone number, home address, government identifier, family detail, credential or secret.
+
+A separate private Master Personal & Professional Context Dossier exists in the owner's Notion workspace and was supplied as a private context artifact in the prior conversation. It is not committed to this public repository. Use it only if the owner makes it available to the receiving agent; do not copy private personal context wholesale into public content.
+
+## Known content boundaries to preserve
+
+- The current locale copy identifies B.E. Computer Science at Pune Institute of Computer Technology (PICT), 2018–2022, CGPA 8.73. Reconcile against the résumé before changing.
+- CDAC PG-DAC completed in 2024, but exact institute/centre and qualification wording remain unpublished pending résumé confirmation.
+- Chordz Technologies internship is recorded as December 2024–March 2026. The current copy reports 70+ REST endpoints, including 30+ for OldAgeHome; exact scope and attribution remain a confirmation item in docs/PORTFOLIO_HANDOFF.md.
+- Puneri Pattern is recorded from July 2026 to present; verify current title and responsibilities against the résumé.
+- The 2023 Software Development Trainee role has no confirmed public employer or start date. Existing copy records Python configuration-management automation for server/mesh and a move to Ansible; do not invent the missing details.
+- Four Anthropic Academy course titles exist in the locale content. Do not turn course names into formal certification claims without completion evidence.
+- Omni's current registry inventory was checked at 567 rules across 44 domains. Its 23 November README records passed Windows, Linux and macOS CI pipelines and passed Rust tests, strict Clippy, Cargo Audit and CodeQL, but its tracked implementation inventory was incomplete (22 Verified / 2 Partial / 1 Accepted / 1 Blocked). This does not establish full compiler or product qualification.
+- Helios is concept/specification-only; its foundation-model perception boundary is untrusted and has no runtime implementation.
+- AetherOS has a successful RISC-V64 QEMU boot-marker milestone and separate reference/CTS evidence. This does not qualify the complete desktop/multi-profile OS or physical hardware.
+- UEP is 0.15.0.0-SNAPSHOT and not production-qualified. Its 28 November README records 7/7 GitHub CI jobs passing; target-workstation and production service qualification remain separate.
+- NexusAgent is an unreleased 0.3.0-alpha.5 prerelease. The Kilo fork's M2 and M3 qualification states must not be attributed to upstream Kilo Code.
+- Do not promote unconfirmed hero metrics, availability, target roles, HackerRank/Rootcode links, publications or research venues.
+
+## Foundation changes
+
+1. **Per-system explorer:** the hero explorer now selects Languages, Agents or Platforms, then a system, then a system-specific node/readout. System content is fixed repository-backed data, not a live runtime dashboard.
+2. **Evidence-aware maps:** Omni, NexusAgent, the Kilo fork, Helios, UEP and AetherOS have separate node sets. AetherOS is categorized under Platforms, not Languages. Omni's summary reflects the newer 23 November repository baseline rather than stale aggregate-failure text. The unconfirmed 70+ endpoint count is deliberately not repeated as a separate hero-explorer metric.
+3. **Education and courses:** experience and education use a reusable timeline. PICT remains visible. CDAC stays unpublished until exact wording is confirmed. Four Anthropic Academy course names appear separately from formal qualification claims.
+4. **Research/publications:** a typed record and validation model supports draft, review, preprint, accepted and published records. The data set is empty, so no research section is rendered. Never add fabricated title, author, DOI, venue, date or acceptance.
+5. **Motion/reveal foundation:** a reusable IntersectionObserver hook and shared motion tokens provide staggered explorer/timeline transitions. Content remains available without JavaScript.
+6. **Build assertion:** public-surface verification now reads the approved English hero heading from src/i18n/locales/en.json, not the stale hard-coded heading.
+
+## Priority gates for continuation
+
+### P0 — Verification and CI
+
+- Run typecheck and unit tests against the branch.
+- Run the full production build; confirm the public-surface check no longer expects the obsolete hero phrase.
+- Run the browser suite, including the new explorer/education/publication tests.
+- Verify all five locale key sets remain aligned.
+- Verify the first-route gzip budget remains below 150 KiB.
+- Inspect commit-specific GitHub Actions logs; a local pass or a commit is not a substitute for CI.
+- The prior execution environment could not resolve github.com for a local clone; do not claim local build/test results unless actually run. Use CI as validation if the checkout environment remains unavailable.
+
+### P1 — Selected work and project visuals
+
+- Reduce project-card footprint and add project-specific semantic diagrams for Omni, NexusAgent, the Kilo fork, Helios and UEP.
+- Preserve maturity labels on every density mode.
+- Extend existing ProjectDetail/routing rather than replacing it. Keep project, repository, demo and documentation links as separate interactive targets.
+
+### P2 — Experience and engineering method
+
+- Keep experience data-driven and reverse chronological; do not invent the 2023 trainee employer/start date.
+- Present Specify → Build → Verify → Report as a continuous feedback loop with inputs, outputs, artifacts, failure/loop-back paths and links to real evidence.
+- Keep education, courses and formal certifications distinct. Add CDAC only after confirmation.
+
+### P3 — GitHub activity and contact
+
+- Improve the contribution view with clear scope notes and repository context. Any GraphQL integration must remain read-only and use a longer stale cache.
+- Implement contact through a Worker endpoint with validated input, honeypot, KV rate limiting and truthful failure behavior. Return 503 when the delivery provider secret is absent; never display fake success.
+- Never publish the phone number.
+
+### P4 — System-wide modernization
+
+- Complete semantic token tiers, container queries, fluid type, svh, safe-area insets, pointer-aware hover and progressive view/scroll effects.
+- Pause off-screen decorative motion and enforce Auto / Reduced / Full across all components. Test reduced-motion behavior rather than assuming a zero-duration token removes every animation object.
+- Add visual regression across 2 themes × 3 densities plus axe/contrast checks. Preserve keyboard, touch, screen-reader, responsive and localization coverage.
+- Preserve strict CSP in public/_headers, avoid trackers and unnecessary dependencies, and do not weaken the bundle budget.
+
+## Commands
+
+- npm ci
+- npx tsc --noEmit
+- npx vitest run
+- npx vite build
+- node tools/prerender.mjs
+- node tools/check-bundle-size.mjs
+
+The full npm run build also requires Python packages for résumé generation and Chromium for Open Graph/screenshot generation. Do not delete or overwrite user files to create a test environment.
+
+## Branch and merge rules
+
+- Preserve Git history; never force-push or rewrite history.
+- Review the complete branch diff before opening/merging the PR.
+- Merge only after the required checks pass and the current production state is understood.
+- After merge, separately verify main CI, deployment, and production smoke checks.
+- Update docs/PORTFOLIO_HANDOFF.md and docs/DESIGN.md when implementation or approved decisions materially change; update this handoff with exact verification evidence and remaining work.

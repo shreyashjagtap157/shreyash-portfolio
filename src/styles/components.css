@@ -1,0 +1,68 @@
+/* Motion tokens: Auto follows the OS; Reduced removes nonessential motion; Full retains it. */
+:root{--mo:1;--ease-out:cubic-bezier(.2,.7,.2,1);--d1:calc(var(--mo)*120ms);--d2:calc(var(--mo)*240ms);--d3:calc(var(--mo)*520ms)}
+:root[data-motion=reduced]{--mo:0}
+@media (prefers-reduced-motion:reduce){:root[data-motion=auto]{--mo:0}}
+
+/* Reveal: content stays visible without JavaScript; .js is set by theme-init.js. */
+.js [data-reveal]:not([data-in]) .tl-card,.js [data-reveal]:not([data-in]) .cert-item{opacity:0;transform:translateY(14px)}
+@media print{.js [data-reveal]:not([data-in]) .tl-card{opacity:1;transform:none}}
+
+/* Shared timeline (experience and education). */
+.tl{position:relative;list-style:none;margin:0;padding:0 0 0 1.9rem;display:grid;gap:1rem;max-width:78ch}
+.tl::before,.tl::after{content:"";position:absolute;left:.42rem;top:.6rem;bottom:.6rem;width:2px;border-radius:2px}
+.tl::before{background:var(--line)}
+.tl::after{background:var(--ac);transform-origin:top;transform:scaleY(0);transition:transform calc(var(--d3)*2) var(--ease-out)}
+.tl[data-in]::after{transform:scaleY(1)}
+.tl:not([data-reveal])::after,html:not(.js) .tl::after{transform:scaleY(1)}
+.tl-item{position:relative}
+.tl-dot{position:absolute;left:-1.9rem;top:1.25rem;width:.95rem;height:.95rem;border-radius:50%;background:var(--bg);border:2px solid var(--ac);z-index:1}
+.tl-item[data-current=true] .tl-dot{background:var(--ac);box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent);animation:tl-ring calc(var(--mo)*1.8s) var(--ease-out) 2}
+@keyframes tl-ring{to{box-shadow:0 0 0 .7rem transparent}}
+.tl-card{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:opacity var(--d3) var(--ease-out),transform var(--d3) var(--ease-out),border-color var(--d2);transition-delay:calc(var(--i,0)*90ms*var(--mo))}
+@media (hover:hover){.tl-card:hover{border-color:var(--ac)}}
+.tl-when{margin-bottom:.25rem;color:var(--ac);font:.72rem var(--m);letter-spacing:.02em}
+.tl-card h3{font-size:1rem;font-weight:700;line-height:1.35}
+.tl-org{margin-top:.15rem;color:var(--fg);font-size:.88rem}
+.tl-card p{margin-top:.4rem;color:var(--mut);font-size:.88rem;line-height:1.55}
+
+/* Education and courses side by side. */
+.edu-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:calc(2rem*var(--s));align-items:start}
+.edu-heading{margin-bottom:.9rem;color:var(--mut);font:500 .75rem var(--m);letter-spacing:.08em;text-transform:uppercase}
+.cert-list{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.cert-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem .7rem;align-items:center;padding:.8rem 1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:opacity var(--d3) var(--ease-out),transform var(--d3) var(--ease-out),border-color var(--d2);transition-delay:calc(var(--i,0)*70ms*var(--mo))}
+@media (hover:hover){.cert-item:hover{border-color:var(--ac)}}
+.cert-check{grid-row:span 2;display:grid;place-items:center;width:1.6rem;height:1.6rem;border:1px solid var(--ac);border-radius:50%;color:var(--ac);font-size:.8rem}
+.cert-title{font-size:.92rem;font-weight:600}
+.cert-item small{color:var(--mut);font:.7rem var(--m)}
+.js .edu-layout:not(:has([data-in])) .cert-item{opacity:1}
+@media (max-width:56rem){.edu-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* System explorer: per-system selection and staggered nodes. */
+.explorer-tabs{scrollbar-width:thin}
+.explorer-blurb{margin-bottom:.6rem;color:var(--mut);font-size:.78rem;line-height:1.5}
+.explorer-count{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;margin-inline-start:.3rem;border:1px solid var(--line);border-radius:999px;color:var(--ac);font:.68rem var(--m)}
+.explorer-nodes{position:relative}
+.explorer-node{animation:node-in var(--d3) var(--ease-out) both;animation-delay:calc(var(--i,0)*55ms*var(--mo));transition:border-color var(--d1),box-shadow var(--d2),transform var(--d2) var(--ease-out)}
+@media (hover:hover){.explorer-node:hover{transform:translateX(3px);border-color:var(--ac)}}
+.explorer-readout{animation:readout-in var(--d2) var(--ease-out) both}
+.explorer-status{display:inline-block;margin-top:.6rem;padding:.1rem .55rem;border:1px solid var(--ac);border-radius:999px;color:var(--ac);font:.66rem var(--m)}
+@keyframes node-in{from{opacity:0;transform:translateX(-10px)}}
+@keyframes readout-in{from{opacity:0;transform:translateY(8px)}}
+
+/* Research and publications; no section is shown while the records are empty. */
+.publication-list{display:grid;gap:1rem;max-width:80ch}
+.publication-card{display:grid;gap:.5rem;padding:var(--pad);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.publication-card header{display:flex;justify-content:space-between;gap:1rem;align-items:center}
+.publication-card time{color:var(--mut);font:.72rem var(--m)}
+.badge-status{padding:.1rem .6rem;border:1px solid var(--ac2);border-radius:999px;color:var(--ac2);font:600 .68rem var(--m)}
+.publication-card h3{font-size:1.1rem;line-height:1.3}
+.publication-card h3 a{text-decoration:none}.publication-card h3 a:hover{color:var(--ac)}
+.publication-card p{color:var(--mut);font-size:.9rem}
+.publication-authors{color:var(--fg)!important}
+.publication-artifacts{display:flex;flex-wrap:wrap;gap:.9rem}.publication-artifacts a{color:var(--ac);text-decoration:none}
+
+/* System-selection chips within a domain. */
+.explorer-systems{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
+.explorer-system{min-height:2.25rem;padding:0 .7rem;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:600 .72rem var(--m);cursor:pointer;transition:border-color var(--d1),color var(--d1),background var(--d2)}
+.explorer-system[aria-pressed=true]{border-color:var(--ac);color:var(--fg);background:color-mix(in srgb,var(--ac) 12%,var(--card))}
+@media (hover:hover){.explorer-system:hover{border-color:var(--ac)}}
