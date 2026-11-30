@@ -29,16 +29,16 @@ export function CaseStudy() {
       <div className="case-study-selector">
         <label htmlFor="case-study-project">{t('case_select_label')}</label>
         <select id="case-study-project" value={selected} onChange={event => setSelected(event.target.value)}>
-          {cases.map(item => <option value={item.id} key={item.id}>{t('case_' + item.id + '_name')}</option>)}
+          {cases.map(item => <option value={item.id} key={item.id}>{t(`case_${item.id}_name`)}</option>)}
         </select>
       </div>
       <div className="case-study-active" aria-live="polite">
-        <h3>{t('case_' + active.id + '_name')}</h3>
-        <p className="case-study-intro">{t('case_' + active.id + '_intro')}</p>
+        <h3>{t(`case_${active.id}_name`)}</h3>
+        <p className="case-study-intro">{t(`case_${active.id}_intro`)}</p>
         <div className="split case-study">
           {casePoints.map(index => <article key={index}>
-            <strong>{t('case_' + active.id + '_' + index + 'h')}</strong>
-            <p>{t('case_' + active.id + '_' + index)}</p>
+            <strong>{t(`case_${active.id}_${index}h`)}</strong>
+            <p>{t(`case_${active.id}_${index}`)}</p>
           </article>)}
         </div>
       </div>
@@ -152,7 +152,7 @@ export function Contact() {
           <p className="contact-role">{t('role')}</p>
           <p className="contact-availability">{t('availability')}</p>
           <div className="actions">
-            <a className="btn" href={'mailto:' + EMAIL}>{t('contact_email')}</a>
+            <a className="btn" href={`mailto:${EMAIL}`}>{t('contact_email')}</a>
             <button className="btn ghost" type="button" onClick={() => void copyEmail()}>{t('copy_email')}</button>
             <a className="btn ghost" href={RESUME} target="_blank" rel="noopener noreferrer">{t('ct_dl')}</a>
           </div>
