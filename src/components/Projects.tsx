@@ -6,6 +6,7 @@ import { ProjectVisual } from './ProjectVisual'
 
 const ProjectDetail = lazy(() => import('./ProjectDetail').then(module => ({ default: module.ProjectDetail })))
 const FEATURED_PROJECT_IDS = new Set(['omni', 'nexus', 'kilo', 'helios', 'uep'])
+const CARD_TAG_LIMIT = 4
 
 const CATEGORY_GROUPS: { value: Category; label: string; detail: string }[] = [
   { value: 'sys', label: 'f_sys', detail: 'f_sys_detail' },
@@ -86,6 +87,8 @@ export function Projects() {
 
 function ProjectCard({ project }: { project: Project }) {
   const { t } = useI18n()
+  const visibleTags = project.tags.slice(0, CARD_TAG_LIMIT)
+  const hiddenTags = project.tags.length - visibleTags.length
   return (
     <article className="card project-card">
       <ProjectVisual project={project} />
@@ -101,7 +104,8 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
       )}
       <p className="tags" translate="no">
-        {project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}
+        {visibleTags.map(tag => <span className="tag" key={tag}>{tag}</span>)}
+        {hiddenTags > 0 && <span className="tag more">+{hiddenTags}</span>}
       </p>
       <div className="project-card-links">
         <a className="repo" href={REPO_BASE + project.repo} target="_blank" rel="noopener noreferrer">{t('repo')} ↗</a>
@@ -109,4 +113,3 @@ function ProjectCard({ project }: { project: Project }) {
     </article>
   )
 }
-
