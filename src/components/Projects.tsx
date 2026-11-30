@@ -86,6 +86,8 @@ export function Projects() {
 
 function ProjectCard({ project }: { project: Project }) {
   const { t } = useI18n()
+  // Cap the tag row so cards stay compact; the +N chip keeps the total visible.
+  const visibleTags = project.tags.slice(0, 4)
   return (
     <article className="card project-card">
       <ProjectVisual project={project} />
@@ -101,7 +103,8 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
       )}
       <p className="tags" translate="no">
-        {project.tags.map(tag => <span className="tag" key={tag}>{tag}</span>)}
+        {visibleTags.map(tag => <span className="tag" key={tag}>{tag}</span>)}
+        {project.tags.length > visibleTags.length && <span className="tag more">+{project.tags.length - visibleTags.length}</span>}
       </p>
       <div className="project-card-links">
         <a className="repo" href={REPO_BASE + project.repo} target="_blank" rel="noopener noreferrer">{t('repo')} ↗</a>
@@ -109,4 +112,3 @@ function ProjectCard({ project }: { project: Project }) {
     </article>
   )
 }
-

@@ -91,3 +91,14 @@
 @keyframes art-pulse{0%,100%{opacity:.3}50%{opacity:.8}}
 .js .project-visual[data-in] .art-flow-dot{animation:art-flow calc(var(--mo)*3.4s) linear infinite}
 @keyframes art-flow{0%{transform:translateX(0);opacity:0}10%{opacity:.9}85%{opacity:.9}100%{transform:translateX(264px);opacity:0}}
+
+
+/* Compact project cards: smaller footprint without hiding maturity, links or tags. */
+.project-card{padding:calc(var(--pad)*.8)}
+.project-card .project-visual{min-height:0;gap:.25rem;padding:.75rem}
+.project-card .project-visual small{display:none}
+.project-detail-mark .project-visual small{display:inline}
+.project-card .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+[data-density=compact] .project-card .desc{-webkit-line-clamp:2;line-clamp:2}
+.project-card .project-proof{margin:.5rem 0;padding:.55rem .7rem;font-size:.84em}
+.tag.more{border-color:var(--line);color:var(--mut);border-style:dashed}
