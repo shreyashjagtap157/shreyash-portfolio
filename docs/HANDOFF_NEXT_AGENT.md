@@ -114,3 +114,17 @@ The full npm run build also requires Python packages for résumé generation and
 - Reader-controls test: tapping outside closes Preferences, so the test reopens it before reading the controls.
 - Result with Chromium locally: typecheck, 59 unit tests, build, bundle budget (about 97 KB gzip of 150 KB) and all 101 Playwright tests pass.
 - Recommended repository setting (needs admin): require the `verify` check on `main` so a red run cannot be merged.
+
+
+## Update: project artwork and compact cards merged to main (2026-11-30, later session)
+
+- Pushed directly to `main` at the owner's request (no long-lived branch): bespoke per-project artwork (`src/components/ProjectArt.tsx`), its integration in `ProjectVisual`, compact project cards (clamped summaries, capped tag rows with a +N chip), in-view-gated artwork animation using the shared motion tokens, and `tests/project-cards.spec.ts`.
+- Commits: bespoke artwork, compact cards, project-card test coverage, a documentation audit, and the assertion fix. Note: an earlier PR #29 for the same milestone was closed because the milestone content landed on main; branch `redesign/project-art` is redundant and can be deleted.
+- **CI evidence:** Portfolio CI run #294 on commit `e5ec405` (main) completed successfully: typecheck, unit tests, production build, prerender, public-surface check, bundle budget, browser tests. Runs #290-#293 were cancelled or failed before the stale `project-diagram` assertion was updated to expect six bespoke diagrams and eight generic maps.
+- Maturity boundaries respected in the artwork: Omni codegen and the Kilo review stage are dashed (unqualified); Helios is drawn as spec-only (untrusted perception outside a trusted boundary); AetherOS shows only the QEMU boot-marker milestone; UEP remains pre-production.
+- Not verified: production deployment of the latest main commit (deployment runs only on green main pushes; check the Deploy job and production smoke checks), Lighthouse budgets in run #294, and visual appearance across all four themes (the artwork uses semantic tokens, but a human review is still recommended).
+
+### Next recommended milestones (unchanged priorities)
+1. Verify the run #294 deployment job and production smoke checks; confirm the live site shows the new cards.
+2. Owner content confirmations still open: hero statistics (70+ endpoints, 567/44 registry), CDAC wording, 2023 trainee employer/dates, availability, HackerRank/Rootcode URLs.
+3. Continue with the remaining backlog: Specify → Build → Verify → Report methodology section, GitHub contribution view, secure contact form, and the token-tier validation test.
