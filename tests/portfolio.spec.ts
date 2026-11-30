@@ -167,6 +167,7 @@ test.describe('secure contact form', () => {
     await expect(form.locator('[name="message"]')).toHaveAttribute('required', '')
     await expect(page.locator('#contact a[href="mailto:ssjagtap2016@gmail.com"]')).toHaveCount(1)
     await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(0)
+  })
 
   test('reuses an idempotency key for an unchanged retry and rotates it after edits', async ({ page }) => {
     const keys: string[] = []
