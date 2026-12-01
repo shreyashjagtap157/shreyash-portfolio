@@ -332,5 +332,8 @@
   "contact_form_sending": "Wird gesendet…",
   "contact_form_success": "Ihre Nachricht wurde erfolgreich gesendet. Vielen Dank!",
   "contact_form_error": "Ihre Nachricht konnte gerade nicht gesendet werden. Bitte versuchen Sie es später erneut oder nutzen Sie den E-Mail-Link.",
-  "contact_form_privacy": "Ihre Nachricht und Kontaktdaten werden per E-Mail an den Website-Inhaber gesendet. Geben Sie keine Passwörter oder sensiblen Informationen an."
+  "contact_form_privacy": "Ihre Nachricht und Kontaktdaten werden per E-Mail an den Website-Inhaber gesendet. Geben Sie keine Passwörter oder sensiblen Informationen an.",
+  "brand_designation": "Software Engineer · Systems & AI",
+  "topline_left": "Unabhängiges Engineering-Portfolio / 2026",
+  "topline_right": "Research · Systeme · Software"
 }

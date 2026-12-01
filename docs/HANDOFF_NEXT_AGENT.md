@@ -181,3 +181,9 @@ The full npm run build also requires Python packages for résumé generation and
 - M3: section migration in dependency order (hero/explorer integration, about, domains, work, method, capabilities, GitHub, experience/timeline, direction, contact), reusing `src/data` and the Worker-backed GitHub activity. No duplicated lenses, detail views or console.
 - M4: verification (typecheck, unit, build, bundle budget, browser suite, five-locale alignment) via CI on the branch; docs updated with evidence.
 - The owner must approve the visual result before merge; production acceptance and Cloudflare deployment evidence remain separate gates as before.
+
+## Update: M2 header and brand migration pushed (2026-12-01)
+
+- Commit 2 on `redesign/liquid-glass-v3`: floating centered glass pill header (desktop), slim glass bar on mobile with the existing menu-toggle behavior preserved, lowercase "s." monogram with blinking period (CSS only, governed by the motion tri-state), designation line via the new `brand_designation` locale key, topline strip via `topline_left`/`topline_right` keys added to all five locales, and the sliding scroll-spy strip (active option slides into view; instant under reduced motion).
+- New file `src/styles/v3.css` (imported last) carries the v3 presentation layer: glass header, panel material with `@supports` fallback to solid surfaces, project-card hover sheen inert on touch, forced-colors and print overrides, short-viewport slimming. No existing component styles were edited; overrides win by import order.
+- Content unchanged: all section copy, data files, Worker API, lenses, console, and detail views are untouched.

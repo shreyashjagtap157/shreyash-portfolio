@@ -332,5 +332,8 @@
   "contact_form_sending": "Sending…",
   "contact_form_success": "Your message was sent successfully. Thank you for reaching out.",
   "contact_form_error": "Your message could not be sent right now. Please try again later or use the email link.",
-  "contact_form_privacy": "Your message and contact details are sent by email to the site owner. Do not include passwords or sensitive information."
+  "contact_form_privacy": "Your message and contact details are sent by email to the site owner. Do not include passwords or sensitive information.",
+  "brand_designation": "Software Engineer · Systems & AI",
+  "topline_left": "Independent engineering portfolio / 2026",
+  "topline_right": "Research · Systems · Software"
 }
