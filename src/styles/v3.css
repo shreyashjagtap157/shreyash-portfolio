@@ -29,6 +29,14 @@
   .site-nav a.active{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent)}
 }
 
+/* First-viewport geometry: the topline strip (1.7rem + border) sits
+   above the header in flow. On wide desktops give it back to the hero
+   top padding, so the hero and Experience keep the heights the
+   viewport tests were calibrated against. */
+@media (min-width:75rem){
+  .hero{padding-top:calc(clamp(2.5rem,6vw,5.5rem) - 1.8rem)}
+}
+
 /* Narrow viewports keep the full-width slim glass bar and the existing
    menu toggle, so the mobile navigation behavior is unchanged. */
 @media (max-width:48rem){
