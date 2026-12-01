@@ -82,6 +82,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main">{t('skip')}</a>
+      <div className="topline"><div className="container"><span>{t('topline_left')}</span><span>{t('topline_right')}</span></div></div>
       <Header readerView={readerView} onReaderViewChange={setReaderView} />
       <main id="main" className="container" data-reader-view={readerView}>
         <Hero readerView={readerView} />

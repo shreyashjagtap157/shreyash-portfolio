@@ -332,5 +332,8 @@
   "contact_form_sending": "Envoi en cours…",
   "contact_form_success": "Votre message a bien été envoyé. Merci de nous avoir contactés.",
   "contact_form_error": "Votre message n’a pas pu être envoyé pour le moment. Réessayez plus tard ou utilisez le lien e-mail.",
-  "contact_form_privacy": "Votre message et vos coordonnées sont envoyés par e-mail au propriétaire du site. N’incluez aucun mot de passe ni aucune information sensible."
+  "contact_form_privacy": "Votre message et vos coordonnées sont envoyés par e-mail au propriétaire du site. N’incluez aucun mot de passe ni aucune information sensible.",
+  "brand_designation": "Software Engineer · Systems & AI",
+  "topline_left": "Portfolio d'ingénierie indépendant / 2026",
+  "topline_right": "Recherche · Systèmes · Logiciel"
 }

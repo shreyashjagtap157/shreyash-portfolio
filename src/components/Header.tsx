@@ -4,6 +4,7 @@ import { Controls } from './Controls'
 import { ReaderView, type ReaderViewId } from './ReaderView'
 import { useI18n } from '../i18n/I18nProvider'
 import { MotionControl } from './MotionControl'
+import { usePrefs } from '../theme/PrefsProvider'
 import { NAME } from '../data/profile'
 
 interface HeaderProps {
@@ -23,11 +24,13 @@ const NAV_IDS = Object.keys(NAV_ITEMS)
 
 export function Header({ readerView, onReaderViewChange }: HeaderProps) {
   const { t, mt, lang } = useI18n()
+  const { motion } = usePrefs()
   const [activeSection, setActiveSection] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [preferencesOpen, setPreferencesOpen] = useState(false)
   const preferences = useRef<HTMLDivElement>(null)
   const preferencesButton = useRef<HTMLButtonElement>(null)
+  const navStrip = useRef<HTMLElement>(null)
   const translatedCopyUrl = 'https://translate.google.com/translate?sl=en&tl=' + lang + '&u=' + encodeURIComponent('https://shreyash-portfolio.ssjagtap2016.workers.dev/')
 
   useEffect(() => {
@@ -44,6 +47,15 @@ export function Header({ readerView, onReaderViewChange }: HeaderProps) {
     })
     return () => observer.disconnect()
   }, [])
+
+  // Sliding strip: the option whose content is being rendered slides into view.
+  useEffect(() => {
+    if (!activeSection || !navStrip.current) return
+    const activeLink = navStrip.current.querySelector('a.active')
+    if (!activeLink || typeof activeLink.scrollIntoView !== 'function') return
+    const reduced = motion === 'reduced' || (motion === 'auto' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    activeLink.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' })
+  }, [activeSection, motion])
 
   useEffect(() => {
     if (!preferencesOpen) return
@@ -72,9 +84,12 @@ export function Header({ readerView, onReaderViewChange }: HeaderProps) {
         <div className="container site-header-inner">
           <a className="site-brand" href="#top" aria-label={NAME + ', home'}>
             <Logo />
-            <span className="site-brand-name" translate="no">{NAME}</span>
+            <span className="site-brand-text">
+              <span className="site-brand-name" translate="no">{NAME}</span>
+              <span className="site-brand-designation">{t('brand_designation')}</span>
+            </span>
           </a>
-          <nav id="primary-navigation" className={'site-nav' + (menuOpen ? ' is-open' : '')} aria-label={t('nav_primary')}>
+          <nav id="primary-navigation" ref={navStrip} className={'site-nav' + (menuOpen ? ' is-open' : '')} aria-label={t('nav_primary')}>
             {Object.entries(NAV_ITEMS).map(([id, key]) => (
               <a key={id} href={'#' + id} className={activeSection === id ? 'active' : ''}
                 aria-current={activeSection === id ? 'location' : undefined} onClick={closeMenu}>{t(key)}</a>

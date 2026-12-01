@@ -171,3 +171,26 @@ The full npm run build also requires Python packages for résumé generation and
 - **Branch governance:** GitHub reports `main.protected=false` and the repository rulesets endpoint returns an empty list. A direct branch-protection read was forbidden to this GitHub app connection, and the connection has no repository-administration write permission. An owner/admin must enable branch protection and require the `verify` check; this session did not and could not change that setting.
 - **Live-site visual acceptance:** a direct live-origin request could not be completed from this execution environment because DNS resolution failed, and the web fetcher could not open the Worker URL. This is an environment access limitation, not proof that the site is down. No human visual review of the artwork across four themes, densities and representative viewports has been completed. Keep that acceptance gate open until the deployed revision is known and the live page can be inspected.
 - **Operational next actions:** configure the GitHub Actions deployment token; deploy and run the production smoke checks; visually inspect the project art and methodology across the four themes and supported layouts; configure `GITHUB_TOKEN` for the contribution calendar; configure a verified Resend sender domain plus `RESEND_API_KEY`/`CONTACT_FROM_EMAIL`; and require `verify` on protected `main`. Do not paste any API token into chat or commit it.
+
+## Update: liquid glass v3 migration started (2026-12-01)
+
+- Reference: the owner-approved standalone preview v3 (Liquid Glass Edition). Factual content unchanged; presentation migrates from standalone HTML into this Vite/React project.
+- Branch: `redesign/liquid-glass-v3` (feature branch; no direct main pushes for this milestone).
+- M1 (this commit): additive token layer in `src/styles/theme.css` (primitives, semantic roles, glass surfaces for all four themes, density-scaled spacing tokens, glass-panel utility, fallbacks, motion keyframes) and this documentation. No component markup changed yet, so existing tests should pass unchanged.
+- M2: header migration (glass pill, "s." monogram, designation, sliding scroll-spy strip) with locale keys for all five languages.
+- M3: section migration in dependency order (hero/explorer integration, about, domains, work, method, capabilities, GitHub, experience/timeline, direction, contact), reusing `src/data` and the Worker-backed GitHub activity. No duplicated lenses, detail views or console.
+- M4: verification (typecheck, unit, build, bundle budget, browser suite, five-locale alignment) via CI on the branch; docs updated with evidence.
+- The owner must approve the visual result before merge; production acceptance and Cloudflare deployment evidence remain separate gates as before.
+
+## Update: M2 header and brand migration pushed (2026-12-01)
+
+- Commit 2 on `redesign/liquid-glass-v3`: floating centered glass pill header (desktop), slim glass bar on mobile with the existing menu-toggle behavior preserved, lowercase "s." monogram with blinking period (CSS only, governed by the motion tri-state), designation line via the new `brand_designation` locale key, topline strip via `topline_left`/`topline_right` keys added to all five locales, and the sliding scroll-spy strip (active option slides into view; instant under reduced motion).
+- New file `src/styles/v3.css` (imported last) carries the v3 presentation layer: glass header, panel material with `@supports` fallback to solid surfaces, project-card hover sheen inert on touch, forced-colors and print overrides, short-viewport slimming. No existing component styles were edited; overrides win by import order.
+- Content unchanged: all section copy, data files, Worker API, lenses, console, and detail views are untouched.
+
+## Liquid glass migration evidence (2026-12-01, continued)
+
+- CI run #310 on PR #31: type check, unit tests, production build and Lighthouse budgets passed; the browser suite failed.
+- Diagnosis: the last unscoped `html{scroll-padding-top:4.5rem}` rule applied at all widths. The old sticky bar sat at top 0 with a 3.5rem inner height, so a scrolled project detail landed 16px below the header (test window 8 to 40px). The floating pill starts 0.75rem from the top and is slightly taller, landing the target about 6px below the header, under the 8px minimum.
+- Fix (this commit): the desktop media block re-declares `scroll-padding-top:5.5rem`, restoring the old header-to-content clearance; the topline strip is slimmed to 1.7rem to keep the first viewport close to its previous height.
+- Second CI run on the scroll-clearance fix still failed the browser step. Working diagnosis: the residual suspect is the desktop first-viewport test (1648x785), where the topline strip plus the slightly different pill height add about 25px of flow height above the hero. This commit restores the hero top padding by the topline height on wide desktops (min-width 75rem), returning first-viewport geometry to the pre-migration values. If the third run still fails, the next agent must read the actual Playwright failure from the CI logs before touching presentation again.

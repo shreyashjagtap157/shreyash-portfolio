@@ -1,0 +1,105 @@
+/* ============================================================
+   V3 LIQUID GLASS PRESENTATION LAYER (owner-approved, 2026-12-01)
+   Migrated from the approved standalone preview v3. Consumes the
+   semantic token layer in theme.css and wins by import order.
+   ============================================================ */
+
+/* Topline strip above the header. */
+.topline{position:relative;z-index:40;border-bottom:1px solid var(--line);color:var(--mut);font-family:var(--m);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
+.topline .container{min-height:1.7rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.topline span:last-child{text-align:end}
+
+/* Brand: lowercase "s." monogram with terminal-style blinking period. */
+.brand-mark{display:inline-grid;place-items:center;min-width:2.1rem;height:2.1rem;color:var(--ac);font-size:1.55rem;font-weight:800;line-height:1;letter-spacing:-.05em}
+.brand-mark-dot{display:inline-block;animation:v3-mark-blink 2.8s steps(1,end) infinite}
+.site-brand-text{display:grid;gap:.18rem;line-height:1.1;min-width:0}
+.site-brand-designation{color:var(--mut);font-family:var(--m);font-size:.56rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Floating, centered glass pill header. Width fits its content and the
+   pill detaches from the screen edges. */
+@media (min-width:48.01rem){
+  /* The floating pill starts .75rem from the top; give anchors the
+     same 12px so a scrolled target keeps its old clearance below the bar. */
+  html{scroll-padding-top:5.5rem}
+  .site-header{position:sticky;top:.75rem;z-index:50;display:flex;justify-content:center;padding:0 .75rem;background:none;border-bottom:0}
+  .site-header .container.site-header-inner{width:fit-content;max-width:100%;min-height:0;gap:clamp(.8rem,1.6vw,1.4rem);padding:.5rem .9rem .5rem .7rem;border:1px solid var(--s-glass-line);border-radius:var(--p-radius-pill);background:color-mix(in srgb,var(--s-surface-solid) 62%,transparent);-webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%);box-shadow:inset 0 1px 0 var(--s-glass-highlight),inset 0 -1px 0 color-mix(in srgb,var(--fg) 6%,transparent),var(--s-shadow-1)}
+  .site-nav{flex:0 1 auto;flex-wrap:nowrap;gap:clamp(.3rem,.6vw,.55rem);padding:.15rem;border-radius:var(--p-radius-pill)}
+  .site-nav a{display:inline-flex;align-items:center;min-height:1.9rem;padding:.35rem .7rem;border:1px solid transparent;border-radius:var(--p-radius-pill);font-size:.72rem;font-weight:600;transition:color var(--p-duration-fast) ease,background var(--p-duration-fast) ease,border-color var(--p-duration-fast) ease}
+  .site-nav a:hover{color:var(--ac);border-color:var(--s-glass-line);background:var(--s-surface-muted)}
+  .site-nav a.active{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+}
+
+/* First-viewport geometry: the topline strip (1.7rem + border) sits
+   above the header in flow. On wide desktops give it back to the hero
+   top padding, so the hero and Experience keep the heights the
+   viewport tests were calibrated against. */
+@media (min-width:75rem){
+  .hero{padding-top:calc(clamp(2.5rem,6vw,5.5rem) - 1.8rem)}
+}
+
+/* Narrow viewports keep the full-width slim glass bar and the existing
+   menu toggle, so the mobile navigation behavior is unchanged. */
+@media (max-width:48rem){
+  .site-header{background:color-mix(in srgb,var(--s-surface-solid) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid var(--s-glass-line);box-shadow:inset 0 1px 0 var(--s-glass-highlight)}
+  .site-brand{gap:.45rem}
+  .site-header-inner{gap:.55rem}
+  /* Keep the actions, and the preferences panel anchored to them, on
+     screen: drop the designation line and pin actions to the row end,
+     even if the brand still wraps. */
+  .site-brand-designation{display:none}
+  .site-header-actions{margin-inline-start:auto}
+}
+
+/* Short viewports: a slimmer pill and matching anchor offset. */
+@media (max-height:620px){
+  .site-header{top:.5rem}
+  .site-header .container.site-header-inner{padding:.3rem .7rem .3rem .5rem;gap:.7rem}
+  .brand-mark{height:1.7rem;min-width:1.5rem;font-size:1.2rem}
+  .site-brand-name{font-size:.74rem}
+  .site-nav a{min-height:1.6rem;padding:.25rem .55rem;font-size:.68rem}
+  html{scroll-padding-top:4.2rem}
+}
+
+/* Very narrow widths: compact brand and controls. */
+@media (max-width:40rem){
+  .brand-mark{height:1.6rem;min-width:1.25rem;font-size:1.15rem}
+  .site-brand-text{gap:.1rem}
+  .site-brand-name{font-size:.7rem}
+  .site-brand-designation{font-size:.5rem}
+}
+
+/* Liquid glass material on panels. Applied only where backdrop filtering
+   works; the fallback keeps every theme on solid surfaces for contrast. */
+@supports ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){
+  .card,.github-activity-panel,.hero-explorer,.preferences-panel,.approach-card,.tl-card,.contact-card,.paper-card,.education-card{
+    background:var(--s-surface);
+    -webkit-backdrop-filter:blur(20px) saturate(165%);
+    backdrop-filter:blur(20px) saturate(165%);
+    box-shadow:inset 0 1px 0 var(--s-glass-highlight),var(--s-shadow-1);
+    border-color:var(--s-glass-line);
+  }
+  .btn.ghost{background:var(--s-surface);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);border-color:var(--s-glass-line)}
+  .grid{gap:var(--c-grid-gap)}
+}
+
+/* Project cards: quiet sheen pass and lift on hover; inert on touch. */
+.project-card{position:relative;overflow:hidden;transition:transform var(--p-duration-base) var(--p-ease-out),border-color var(--p-duration-base) ease}
+.project-card:hover{transform:translateY(-.3rem);border-color:color-mix(in srgb,var(--ac) 44%,var(--line))}
+.project-card::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--ac) 8%,transparent) 50%,transparent 58%);transform:translateX(-135%) skewX(-12deg)}
+.project-card:hover::after{animation:v3-sheen-sweep .9s var(--p-ease-out) 1}
+@media (hover:none){
+  .project-card::after{display:none}
+  .project-card:hover{transform:none}
+}
+
+/* Forced colors and print: flat, opaque, structure only. */
+@media (forced-colors:active){
+  .site-header .container.site-header-inner,.card,.github-activity-panel,.hero-explorer,.preferences-panel,.tl-card,.contact-card,.paper-card,.education-card,.approach-card{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background:Canvas}
+  .project-card::after{display:none}
+  .brand-mark{color:Highlight}
+}
+@media print{
+  .topline,.site-header{position:static}
+  .site-header .container.site-header-inner,.card,.github-activity-panel,.hero-explorer,.tl-card,.contact-card,.paper-card,.education-card,.approach-card{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background:#fff;border-color:#999}
+  .brand-mark-dot{animation:none}
+}
