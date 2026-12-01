@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   group: portfolio-ci-${{ github.ref }}
@@ -98,7 +99,9 @@ jobs:
       - name: Lighthouse CI budgets
         run: npm run test:lighthouse
       - name: Browser tests
-        run: npm run test:e2e
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
       - name: Deploy verified main build to Cloudflare Workers
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v4
@@ -120,6 +123,21 @@ jobs:
           test "$STATUS" = "404"
           HEADERS=$(curl --silent --show-error --head "$BASE_URL/api/not-a-route")
           printf '%s\n' "$HEADERS" | grep -qi '^content-type: application/json'
+      - name: Report failing browser tests on the pull request
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR_NUMBER" ]; then exit 0; fi
+          {
+            echo "Failing browser tests from CI run ${{ github.run_number }}:"
+            echo
+            echo '`````'
+            tail -n 80 "$RUNNER_TEMP/e2e.log" || true
+            echo '`````'
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md"
       - name: Upload browser-test diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
