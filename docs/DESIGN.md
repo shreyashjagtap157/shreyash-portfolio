@@ -293,3 +293,16 @@ The permanent methodology is **Specify → Build → Verify → Report**. It mus
 - Test the full combinations of four themes, three density presets and four presentation modes, plus motion preference and spacing changes.
 - Do not claim production-ready behavior until real build, browser, accessibility, performance and deployed-site checks have been run by the implementation agent.
 
+
+## Liquid glass design system migration (owner-approved direction — 2026-12-01)
+
+The owner approved the standalone preview "Shreyash Jagtap Portfolio Preview v3 (Liquid Glass Edition)" (authored in this workspace from the 29 November dossier) as the implementation reference for migrating the portfolio presentation layer into this repository. The factual content does not change; the implementation moves from the standalone HTML file to this Vite/React project.
+
+- The preview's three-tier token architecture (primitives, semantic roles, component and state tokens) is the concrete template for the approved 2026-11-29 semantic token direction. Themes remap roles; components never consume raw colors.
+- The liquid glass material (translucent surfaces, backdrop blur plus saturation, a 1px inner top highlight, soft elevation) is owner-approved for the header and panel surfaces. Accessibility fallbacks are mandatory: without backdrop-filter support, themes revert to solid surfaces; forced-colors and print modes render opaque.
+- The header presents the reader's current section, tracked by scroll-spy, in a sliding strip; the highlighted option follows the section being rendered. Widths slim the pill progressively instead of wrapping it.
+- Brand mark: a lowercase "s." monogram in the accent color with a terminal-style blinking period. Designation line: "Software Engineer · Systems & AI".
+- Density remaps the entire spacing system (section rhythm, gutters, card and panel padding, grid gaps) in addition to the content detail level.
+- The preview's in-page "system behind this page" section is not migrated.
+- GitHub activity keeps this repository's own Worker API and KV implementation; third-party calendar embeds are not introduced (strict CSP, no-tracker and dependency rules).
+- All four themes, five locales, reading lenses, density modes, motion tri-state, strict CSP and the 150 KiB initial-route budget are preserved.
