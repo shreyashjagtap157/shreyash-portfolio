@@ -187,3 +187,9 @@ The full npm run build also requires Python packages for résumé generation and
 - Commit 2 on `redesign/liquid-glass-v3`: floating centered glass pill header (desktop), slim glass bar on mobile with the existing menu-toggle behavior preserved, lowercase "s." monogram with blinking period (CSS only, governed by the motion tri-state), designation line via the new `brand_designation` locale key, topline strip via `topline_left`/`topline_right` keys added to all five locales, and the sliding scroll-spy strip (active option slides into view; instant under reduced motion).
 - New file `src/styles/v3.css` (imported last) carries the v3 presentation layer: glass header, panel material with `@supports` fallback to solid surfaces, project-card hover sheen inert on touch, forced-colors and print overrides, short-viewport slimming. No existing component styles were edited; overrides win by import order.
 - Content unchanged: all section copy, data files, Worker API, lenses, console, and detail views are untouched.
+
+## Liquid glass migration evidence (2026-12-01, continued)
+
+- CI run #310 on PR #31: type check, unit tests, production build and Lighthouse budgets passed; the browser suite failed.
+- Diagnosis: the last unscoped `html{scroll-padding-top:4.5rem}` rule applied at all widths. The old sticky bar sat at top 0 with a 3.5rem inner height, so a scrolled project detail landed 16px below the header (test window 8 to 40px). The floating pill starts 0.75rem from the top and is slightly taller, landing the target about 6px below the header, under the 8px minimum.
+- Fix (this commit): the desktop media block re-declares `scroll-padding-top:5.5rem`, restoring the old header-to-content clearance; the topline strip is slimmed to 1.7rem to keep the first viewport close to its previous height.
