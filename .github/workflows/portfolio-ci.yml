@@ -134,7 +134,7 @@ jobs:
             echo "Failing browser tests from CI run ${{ github.run_number }}:"
             echo
             echo '`````'
-            tail -n 80 "$RUNNER_TEMP/e2e.log" || true
+            tail -n 220 "$RUNNER_TEMP/e2e.log" || true
             echo '`````'
           } > "$RUNNER_TEMP/comment.md"
           gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md"
