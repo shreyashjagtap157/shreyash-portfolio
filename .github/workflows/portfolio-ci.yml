@@ -133,9 +133,23 @@ jobs:
           {
             echo "Failing browser tests from CI run ${{ github.run_number }}:"
             echo
-            echo '`````'
+            echo '```'
             tail -n 220 "$RUNNER_TEMP/e2e.log" || true
-            echo '`````'
+            echo '```'
+            echo
+            echo "ARIA snapshots at failure:"
+            echo '```'
+            find test-results -name error-context.md | head -2 | xargs -r -n1 sh -c 'echo "=== $0 ==="; cat "$0"' || true
+            echo '```'
+            echo
+            echo "Language dropdown diagnostic:"
+            echo '```'
+            npm run dev:ui -- --host 127.0.0.1 > "$RUNNER_TEMP/dev.log" 2>&1 &
+            DEV_PID=$!
+            for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5173 && break; sleep 1; done
+            node tools/diagnose-language-dd.cjs || true
+            kill $DEV_PID 2>/dev/null || true
+            echo '```'
           } > "$RUNNER_TEMP/comment.md"
           gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md"
       - name: Upload browser-test diagnostics
