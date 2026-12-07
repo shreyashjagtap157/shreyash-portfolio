@@ -44,3 +44,10 @@ Read first: `docs/PORTFOLIO_HANDOFF.md` (full history and rules), `docs/DESIGN.m
 ## Environment notes
 - The sandbox used so far has no GitHub credentials; pushes need the GitHub connector with write access. The connector returned 403 on branch creation, so check its permissions before relying on it.
 - Deployment: see `docs/DEPLOYMENT.md`. The README states the Cloudflare Workers Builds trigger can be unreliable.
+
+
+## Current remote PR / security gate update (7 December 2026)
+The copy audit is on remote branch `fix/public-copy-audit`, draft PR #33. It is isolated from the owner's local checkout and does not alter `main`. PR CI installed dependencies successfully, then failed the mandatory dependency audit before typecheck, unit tests, build, Lighthouse or browser tests could run. The audit reports three HIGH findings from `wrangler@4.158.0` -> `miniflare@5.20261104.0-beta` -> `ws@8.21.0`; the GHSA-37g9-w4hg-h9qr fix is `ws@8.23.0` or later. Cloudflare Miniflare has a release with `ws@8.23.1`, and Wrangler 4.171.1 uses Miniflare 5.20261203.0-beta. Current `package.json` already allows Wrangler `^4.0.0`; update the lockfile in a separate, verifiable dependency-security change, then rerun the complete CI. Do not disable the security gate. The historic `work/portfolio-dependency-audit` branch doesn't contain a committed lockfile fix.
+The production-browser scheduled run on 7 December 2026 also failed against the deployed Worker. The deployed-asset revision is not yet reconciled with current `main`; keep deployment blocked.
+
+The complete bundle review found 34 remote branch heads: 19 tips are ancestors of `main`; 15 tips diverge. All divergent histories were classified against their corresponding PRs. PRs already merged by squash are intentionally not cherry-picked; PR #30 remains open; old reader-view PR #20 is superseded by #21; PR #29 was closed unmerged with two P1 findings; the dependency-audit experiment is not a reusable lockfile patch. The foundation verification and redesign branches share the same tip.

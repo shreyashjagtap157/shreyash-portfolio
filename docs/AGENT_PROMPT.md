@@ -43,3 +43,11 @@ The copy-guard test was corrected for this repository's ESM configuration: use `
 ## Content safeguards
 
 Do not publish unconfirmed metrics, employer names, dates, profile URLs, education wording, paper metadata, or release claims. Pending items remain pending until verified by the owner or primary evidence. Preserve the distinction between verified implementation, prototypes, research, specifications, and roadmap targets.
+
+
+## CI blocker observed on 7 December 2026
+The first PR CI run for head `7f7d483` failed at the mandatory dependency-security audit immediately after `npm ci`. The code test/build steps were skipped and must not be treated as passing. npm reports three HIGH findings in the existing Cloudflare toolchain: `wrangler@4.158.0` -> `miniflare@5.20261104.0-beta` -> pinned `ws@8.21.0`. The affected `ws` range is `>=8.0.0 <8.23.0`; GitHub advisory GHSA-37g9-w4hg-h9qr lists `8.23.0` as patched. Upstream Cloudflare released Miniflare with `ws@8.23.1` and Wrangler `4.171.1` now references Miniflare `5.20261203.0-beta`. The project already declares Wrangler as `^4.0.0`, so a lockfile refresh may be sufficient; confirm with `npm ci` and `npm audit`. Do not bypass or weaken the audit gate.
+The old `work/portfolio-dependency-audit` branch does not provide a reusable updated lockfile: its two commits add diagnostic/audit workflow steps and conditionally run `npm audit fix` plus upload a lockfile artifact, but do not commit the artifact or a package-lock update. Its PR history is not part of the target copy change.
+
+## Full bundle ref audit
+The bundle has 34 distinct remote branch heads (plus local main/target refs and HEAD aliases). 19 branch tips are ancestors of the bundled main; 15 tips are divergent. The divergent tips were individually logged and compared with current pull requests. They include already squash-merged PR histories, open PR #30, superseded reader-view work, closed/unmerged PR #29 with two P1 review findings, and older dependency-audit experiments. Do not merge branch tips wholesale. The duplicate foundation branches point to the same tip.
