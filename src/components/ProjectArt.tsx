@@ -1,10 +1,9 @@
-import type { CSSProperties } from 'react'
 import type { Project } from '../data/projects'
 
 // Bespoke, repository-grounded artwork per project. Every diagram stays fully
 // readable without JavaScript or motion; animation is transform/opacity only,
-// gated on the in-view marker and the shared motion tokens.
-const stagger = (index: number): CSSProperties => ({ '--i': index } as CSSProperties)
+// gated on the in-view marker and the shared motion tokens. Stagger indices
+// are class-based so the strict CSP never has to allow inline styles.
 
 function OmniArt() {
   const stages = ['src', 'lex', 'parse', 'IR', 'codegen']
@@ -15,7 +14,7 @@ function OmniArt() {
           <rect className={index === stages.length - 1 ? 'art-box partial' : 'art-box'} x={8 + index * 54} y={58} width={46} height={28} rx={3} />
           <text x={31 + index * 54} y={76}>{label}</text>
           {index < stages.length - 1 && (
-            <line className="art-line art-draw" style={stagger(index)} pathLength={100}
+            <line className={'art-line art-draw stagger-' + index} pathLength={100}
               x1={54 + index * 54} y1={72} x2={62 + index * 54} y2={72} />
           )}
         </g>
@@ -34,13 +33,13 @@ function NexusArt() {
       <text x={140} y={21}>coordinator</text>
       {workers.map((x, index) => (
         <g key={x}>
-          <line className="art-line art-draw" style={stagger(index)} pathLength={100} x1={140} y1={30} x2={x + 34} y2={60} />
+          <line className={'art-line art-draw stagger-' + index} pathLength={100} x1={140} y1={30} x2={x + 34} y2={60} />
           <rect className="art-box" x={x} y={60} width={68} height={24} rx={3} />
           <text x={x + 34} y={75}>worker {index + 1}</text>
           <line className="art-line dashed" x1={x + 34} y1={84} x2={x + 34} y2={116} />
         </g>
       ))}
-      <rect className="art-box art-pulse" style={stagger(0)} x={10} y={116} width={260} height={26} rx={3} />
+      <rect className="art-box art-pulse stagger-0" x={10} y={116} width={260} height={26} rx={3} />
       <text x={140} y={132}>shared blackboard</text>
     </svg>
   )
@@ -56,8 +55,8 @@ function KiloArt() {
       {stages.map((label, index) => (
         <text key={label} x={46 + index * 94} y={72}>{label}</text>
       ))}
-      <line className="art-line art-draw" style={stagger(0)} pathLength={100} x1={82} y1={69} x2={102} y2={69} />
-      <line className="art-line art-draw" style={stagger(1)} pathLength={100} x1={176} y1={69} x2={198} y2={69} />
+      <line className="art-line art-draw stagger-0" pathLength={100} x1={82} y1={69} x2={102} y2={69} />
+      <line className="art-line art-draw stagger-1" pathLength={100} x1={176} y1={69} x2={198} y2={69} />
       <circle className="art-core art-pulse" cx={187} cy={69} r={4} />
       <text className="art-caption" x={187} y={52}>gate</text>
       <path className="art-line dashed" pathLength={100} d="M187 76 C 187 118, 46 118, 46 85" />
@@ -72,7 +71,7 @@ function HeliosArt() {
       <rect className="art-boundary" x={96} y={12} width={174} height={122} rx={10} />
       <text className="art-caption" x={183} y={28}>trusted boundary</text>
       <circle className="art-box primary" cx={183} cy={82} r={28} />
-      <text x={183} y={85}>symbolic core</text>
+      <text x={183} y={80} dominantBaseline="middle">symbolic core</text>
       <rect className="art-box" x={8} y={64} width={60} height={34} rx={3} />
       <text x={38} y={77}>LLM</text>
       <text x={38} y={89}>peripherals</text>
@@ -93,7 +92,7 @@ function UEPArt() {
         <g key={row}>
           <text className="art-caption" x={30} y={46 + row * 34}>tenant {row + 1}</text>
           {cols.map(col => (
-            <rect key={col} className="art-cell art-pulse" style={stagger(row * cols.length + col)}
+            <rect key={col} className={'art-cell art-pulse stagger-' + (row * cols.length + col)}
               x={58 + col * 48} y={30 + row * 34} width={42} height={24} rx={3} />
           ))}
         </g>
@@ -112,7 +111,7 @@ function AetherArt() {
           <rect className={label === 'RISC-V64 kernel' ? 'art-box primary' : 'art-box'} x={70} y={10 + index * 32} width={140} height={24} rx={3} />
           <text x={140} y={25 + index * 32}>{label}</text>
           {index < layers.length - 1 && (
-            <line className="art-line art-draw" style={stagger(index)} pathLength={100} x1={140} y1={34 + index * 32} x2={140} y2={42 + index * 32} />
+            <line className={'art-line art-draw stagger-' + index} pathLength={100} x1={140} y1={34 + index * 32} x2={140} y2={42 + index * 32} />
           )}
         </g>
       ))}

@@ -33,6 +33,24 @@ export function Header({ readerView, onReaderViewChange }: HeaderProps) {
   const navStrip = useRef<HTMLElement>(null)
   const translatedCopyUrl = 'https://translate.google.com/translate?sl=en&tl=' + lang + '&u=' + encodeURIComponent('https://shreyash-portfolio.ssjagtap2016.workers.dev/')
 
+  // Page progress drives the monogram's trailing mark. We use a data attribute
+  // and CSS scroll-driven animation where available, so no inline styles are
+  // needed under the strict CSP.
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      document.documentElement.dataset.pageProgress = String(Math.round(progress * 100))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(entries => {
@@ -48,13 +66,19 @@ export function Header({ readerView, onReaderViewChange }: HeaderProps) {
     return () => observer.disconnect()
   }, [])
 
-  // Sliding strip: the option whose content is being rendered slides into view.
+  // Sliding strip: center the active option by scrolling only the nav strip
+  // horizontally. scrollIntoView() would also scroll the page, which yanks the
+  // reader back to the section start while they scroll past it.
   useEffect(() => {
-    if (!activeSection || !navStrip.current) return
-    const activeLink = navStrip.current.querySelector('a.active')
-    if (!activeLink || typeof activeLink.scrollIntoView !== 'function') return
+    const strip = navStrip.current
+    if (!activeSection || !strip) return
+    const activeLink = strip.querySelector<HTMLElement>('a.active')
+    if (!activeLink) return
+    const stripRect = strip.getBoundingClientRect()
+    const linkRect = activeLink.getBoundingClientRect()
+    const target = strip.scrollLeft + (linkRect.left + linkRect.width / 2) - (stripRect.left + stripRect.width / 2)
     const reduced = motion === 'reduced' || (motion === 'auto' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    activeLink.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduced ? 'auto' : 'smooth' })
+    strip.scrollTo({ left: target, behavior: reduced ? 'auto' : 'smooth' })
   }, [activeSection, motion])
 
   useEffect(() => {

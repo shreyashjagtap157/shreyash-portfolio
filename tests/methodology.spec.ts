@@ -27,8 +27,9 @@ test.describe('Specify → Build → Verify → Report methodology', () => {
     await expect(section.locator('.approach-evidence')).toHaveCount(4)
     await expect(section.locator('.approach-evidence').nth(0)).toHaveAttribute(
       'href',
-      'https://github.com/shreyashjagtap157/Omni---New/blob/main/spec/grammar/omni-edition1.ebnf',
+      '#specify-evidence',
     )
+    await expect(section.locator('.approach-evidence-page')).toHaveCount(4)
     await expect(section.locator('.approach-record').first()).toBeHidden()
   })
 

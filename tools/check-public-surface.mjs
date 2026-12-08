@@ -19,7 +19,7 @@ for (const path of files.filter(file => /\.(?:html|js|json|txt|xml)$/i.test(file
   for (const pattern of forbidden) if (pattern.test(text)) hits.push({ path, pattern: String(pattern) });
 }
 const pdf = join(root, 'Shreyash_Satish_Jagtap_Resume.pdf');
-const text = execFileSync('python3', ['-c', 'from pypdf import PdfReader; import sys; print("\\n".join(p.extract_text() or "" for p in PdfReader(sys.argv[1]).pages))', pdf], { encoding: 'utf8' });
+const text = execFileSync(process.execPath, ['tools/run-python.mjs', '-c', 'from pypdf import PdfReader; import sys; print("\\n".join(p.extract_text() or "" for p in PdfReader(sys.argv[1]).pages))', pdf], { encoding: 'utf8' });
 if (forbidden.some(pattern => pattern.test(text))) hits.push({ path: pdf, pattern: 'phone number in PDF text' });
 if (!files.includes(pdf)) throw new Error('Generated résumé PDF is missing from the production output.');
 if (hits.length) throw new Error('A removed phone number remains in the public build: ' + JSON.stringify(hits));

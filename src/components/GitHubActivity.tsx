@@ -143,6 +143,10 @@ export function GitHubActivity() {
             </ol>
           )}
           <p className="activity-footnote">{t('activity_public_only')}</p>
+          <details className="activity-setup">
+            <summary>{t('activity_setup_label')}</summary>
+            <p>{t('activity_setup_body')}</p>
+          </details>
         </div>
       </div>
     </Section>

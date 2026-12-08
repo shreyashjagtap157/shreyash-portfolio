@@ -1,3 +1,7 @@
+> **Current validated handoff snapshot — 8 December 2026:** active work is isolated on `fix/public-copy-audit`, PR #33 remains open/draft, and `main` is unchanged. Application validation passed on `96eb2af0...` ([CI 47988003304](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988003304)); the full continuation documentation then passed on `dc058585...` ([CI 47988865332](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988865332)) with 0 npm vulnerabilities, 73 unit tests, production build, Lighthouse and 115 Playwright tests. The later status-sync snapshot `4a63baa4561022d6821bea847c265cc256028769` was 16 commits ahead / 0 behind `main` at `0105e6ebcfc8886ea996b9b23cd0dad03656a6d2`; its CI was triggered as run 47989266203. The current branch may advance with this final status correction, so fetch the live remote ref and latest CI before acting. Read `docs/LOCAL_CONTINUATION.md` and `docs/NEXT_STEPS.md` first.
+
+---
+
 # Portfolio Foundation — Next-Agent Handoff
 
 **Repository:** https://github.com/shreyashjagtap157/shreyash-portfolio  

@@ -3,12 +3,21 @@
 :root[data-motion=reduced]{--mo:0}
 @media (prefers-reduced-motion:reduce){:root[data-motion=auto]{--mo:0}}
 
+/* CSP-safe stagger: class-based custom properties replace inline styles. */
+.stagger-0{--i:0}.stagger-1{--i:1}.stagger-2{--i:2}.stagger-3{--i:3}.stagger-4{--i:4}.stagger-5{--i:5}.stagger-6{--i:6}.stagger-7{--i:7}.stagger-8{--i:8}.stagger-9{--i:9}.stagger-10{--i:10}.stagger-11{--i:11}
+
+/* Section headings reveal on scroll; content is visible without JavaScript. */
+.js [data-reveal]:not([data-in])>h2,.js [data-reveal]:not([data-in])>.lead{opacity:0;transform:translateY(10px)}
+.js [data-reveal]>h2,.js [data-reveal]>.lead{transition:opacity var(--d3) var(--ease-out),transform var(--d3) var(--ease-out)}
+.js [data-reveal]>.lead{transition-delay:calc(var(--mo)*90ms)}
+@media print{.js [data-reveal]>h2,.js [data-reveal]>.lead{opacity:1;transform:none}}
+
 /* Reveal: content stays visible without JavaScript; .js is set by theme-init.js. */
 .js [data-reveal]:not([data-in]) .tl-card,.js [data-reveal]:not([data-in]) .cert-item{opacity:0;transform:translateY(14px)}
 @media print{.js [data-reveal]:not([data-in]) .tl-card{opacity:1;transform:none}}
 
 /* Shared timeline (experience and education). */
-.tl{position:relative;list-style:none;margin:0;padding:0 0 0 1.9rem;display:grid;gap:1rem;max-width:78ch}
+.tl{position:relative;list-style:none;margin:0;padding:0 0 0 1.9rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%}
 .tl::before,.tl::after{content:"";position:absolute;left:.42rem;top:.6rem;bottom:.6rem;width:2px;border-radius:2px}
 .tl::before{background:var(--line)}
 .tl::after{background:var(--ac);transform-origin:top;transform:scaleY(0);transition:transform calc(var(--d3)*2) var(--ease-out)}
@@ -18,7 +27,7 @@
 .tl-dot{position:absolute;left:-1.9rem;top:1.25rem;width:.95rem;height:.95rem;border-radius:50%;background:var(--bg);border:2px solid var(--ac);z-index:1}
 .tl-item[data-current=true] .tl-dot{background:var(--ac);box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent);animation:tl-ring calc(var(--mo)*1.8s) var(--ease-out) 2}
 @keyframes tl-ring{to{box-shadow:0 0 0 .7rem transparent}}
-.tl-card{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:opacity var(--d3) var(--ease-out),transform var(--d3) var(--ease-out),border-color var(--d2);transition-delay:calc(var(--i,0)*90ms*var(--mo))}
+.tl-card{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:var(--r);background:var(--card);width:100%;min-width:0;transition:opacity var(--d3) var(--ease-out),transform var(--d3) var(--ease-out),border-color var(--d2);transition-delay:calc(var(--i,0)*90ms*var(--mo))}
 @media (hover:hover){.tl-card:hover{border-color:var(--ac)}}
 .tl-when{margin-bottom:.25rem;color:var(--ac);font:.72rem var(--m);letter-spacing:.02em}
 .tl-card h3{font-size:1rem;font-weight:700;line-height:1.35}
@@ -42,7 +51,7 @@
 .explorer-blurb{margin-bottom:.6rem;color:var(--mut);font-size:.78rem;line-height:1.5}
 .explorer-count{display:inline-grid;place-items:center;min-width:1.4rem;height:1.4rem;margin-inline-start:.3rem;border:1px solid var(--line);border-radius:999px;color:var(--ac);font:.68rem var(--m)}
 .explorer-nodes{position:relative}
-.explorer-node{animation:node-in var(--d3) var(--ease-out) both;animation-delay:calc(var(--i,0)*55ms*var(--mo));transition:border-color var(--d1),box-shadow var(--d2),transform var(--d2) var(--ease-out)}
+.explorer-node{animation:node-in var(--d3) var(--ease-out) both;animation-delay:calc(var(--i,0)*55ms*var(--mo));transition:border-color var(--d1),box-shadow var(--d2),transform var(--d2) var(--ease-out);border:1px solid var(--line);border-radius:var(--p-radius-md);padding:.35rem .7rem}
 @media (hover:hover){.explorer-node:hover{transform:translateX(3px);border-color:var(--ac)}}
 .explorer-readout{animation:readout-in var(--d2) var(--ease-out) both}
 .explorer-status{display:inline-block;margin-top:.6rem;padding:.1rem .55rem;border:1px solid var(--ac);border-radius:999px;color:var(--ac);font:.66rem var(--m)}
@@ -91,7 +100,7 @@
 .js .project-visual[data-in] .art-pulse{animation:art-pulse calc(var(--mo)*2.6s) ease-in-out infinite;animation-delay:calc(var(--i,0)*260ms*var(--mo))}
 @keyframes art-pulse{0%,100%{opacity:.3}50%{opacity:.8}}
 .js .project-visual[data-in] .art-flow-dot{animation:art-flow calc(var(--mo)*3.4s) linear infinite}
-@keyframes art-flow{0%{transform:translateX(0);opacity:0}10%{opacity:.9}85%{opacity:.9}100%{transform:translateX(264px);opacity:0}}
+@keyframes art-flow{0%{transform:translateX(0);opacity:0}10%{opacity:.9}85%{opacity:.9}100%{transform:translateX(216px);opacity:0}}
 
 
 /* Compact project cards: smaller footprint without hiding maturity, links or tags. */
@@ -123,6 +132,15 @@
 .approach-feedback-mark{color:var(--ac2);font:600 1.8rem/1 var(--m)}
 .approach-feedback h3{margin:0 0 .35rem;font-size:.98rem}
 .approach-feedback p{margin:0;max-width:100ch;color:var(--mut);font-size:.86rem;line-height:1.6}
+.approach-evidence-pages{display:grid;gap:var(--gap);margin-top:calc(var(--sec)*.6);scroll-margin-top:7rem}
+.approach-evidence-page{padding:var(--pad);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.approach-evidence-page h3{margin-bottom:.6rem;font-size:1.05rem}
+.approach-evidence-page .approach-detail{max-width:90ch}
+.approach-evidence-record{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem 1rem;margin:1rem 0;max-width:90ch}
+.approach-evidence-record dt{color:var(--ac2);font:600 .68rem var(--m);letter-spacing:.06em;text-transform:uppercase}
+.approach-evidence-record dd{margin:0;color:var(--fg);font-size:.86rem;line-height:1.55}
+.approach-evidence-placeholder{margin:0;padding-top:.8rem;border-top:1px dashed var(--line);color:var(--mut);font-size:.8rem;line-height:1.55;max-width:90ch}
+@media(max-width:48rem){.approach-evidence-record{grid-template-columns:minmax(0,1fr)}.approach-evidence-record dd{margin-bottom:.5rem}}
 [data-density=compact] .approach-detail,[data-density=compact] .approach-evidence{display:none}
 [data-density=detailed] .approach-record{display:grid}
 @media(max-width:68rem){.approach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.approach-card::after{display:none}}

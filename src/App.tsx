@@ -1,14 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Projects } from './components/Projects'
+import { GitHubActivity } from './components/GitHubActivity'
+import { EasterEggConsole } from './components/EasterEggConsole'
 import { Publications } from './components/Publications'
 import { Approach, CaseStudy, Contact, Education, Experience, Footer, Skills } from './components/Sections'
 import { type ReaderViewId } from './components/ReaderView'
 import { useI18n } from './i18n/I18nProvider'
-
-const GitHubActivity = lazy(() => import('./components/GitHubActivity').then(module => ({ default: module.GitHubActivity })))
-const EasterEggConsole = lazy(() => import('./components/EasterEggConsole').then(module => ({ default: module.EasterEggConsole })))
 
 const READER_VIEW_KEY = 'reader-view-v1'
 const READER_VIEWS: readonly ReaderViewId[] = ['balanced', 'overview', 'engineering', 'research']
@@ -47,13 +46,13 @@ export default function App() {
         <Skills key="skills" />,
         <CaseStudy key="case-study" />,
         <Approach key="approach" />,
-        <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
+        <GitHubActivity key="activity" />,
       ]
     : readerView === 'engineering'
       ? [
           <Projects key="projects" />,
           <CaseStudy key="case-study" />,
-          <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
+          <GitHubActivity key="activity" />,
           <Skills key="skills" />,
           <Approach key="approach" />,
           <Experience key="experience" />,
@@ -67,7 +66,7 @@ export default function App() {
             <Skills key="skills" />,
             <Experience key="experience" />,
             <Education key="education" />,
-            <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
+            <GitHubActivity key="activity" />,
           ]
         : [
             <Experience key="experience" />,
@@ -76,7 +75,7 @@ export default function App() {
             <CaseStudy key="case-study" />,
             <Skills key="skills" />,
             <Approach key="approach" />,
-            <Suspense key="activity" fallback={null}><GitHubActivity /></Suspense>,
+            <GitHubActivity key="activity" />,
           ]
 
   return (
@@ -91,7 +90,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-      <Suspense fallback={null}><EasterEggConsole /></Suspense>
+      <EasterEggConsole />
     </>
   )
 }

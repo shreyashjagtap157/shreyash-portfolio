@@ -2,7 +2,7 @@
   const root = document.documentElement;
   root.classList.add('js');
   const themes = {
-    void: '#070b10',
+    void: '#080c09',
     orbital: '#05030f',
     blueprint: '#f1f5fb',
     aurora: '#0a0d14'

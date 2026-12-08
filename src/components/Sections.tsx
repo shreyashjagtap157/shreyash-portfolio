@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState } from 'react'
 import { MotionControl } from './MotionControl'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
@@ -63,10 +63,10 @@ export function Skills() {
 }
 
 const METHODOLOGY_STAGES = [
-  { id: 'specify', title: 'a_1h', description: 'a_1', output: 'a_1o', acceptance: 'a_1c', limitation: 'a_1l', evidence: 'https://github.com/shreyashjagtap157/Omni---New/blob/main/spec/grammar/omni-edition1.ebnf' },
-  { id: 'build', title: 'a_2h', description: 'a_2', output: 'a_2o', acceptance: 'a_2c', limitation: 'a_2l', evidence: 'https://github.com/shreyashjagtap157/nexus-agent' },
-  { id: 'verify', title: 'a_3h', description: 'a_3', output: 'a_3o', acceptance: 'a_3c', limitation: 'a_3l', evidence: 'https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/46387908282' },
-  { id: 'report', title: 'a_4h', description: 'a_4', output: 'a_4o', acceptance: 'a_4c', limitation: 'a_4l', evidence: 'https://github.com/shreyashjagtap157/shreyash-portfolio/blob/main/docs/HANDOFF_NEXT_AGENT.md' },
+  { id: 'specify', title: 'a_1h', description: 'a_1', output: 'a_1o', acceptance: 'a_1c', limitation: 'a_1l', evidence: '#specify-evidence' },
+  { id: 'build', title: 'a_2h', description: 'a_2', output: 'a_2o', acceptance: 'a_2c', limitation: 'a_2l', evidence: '#build-evidence' },
+  { id: 'verify', title: 'a_3h', description: 'a_3', output: 'a_3o', acceptance: 'a_3c', limitation: 'a_3l', evidence: '#verify-evidence' },
+  { id: 'report', title: 'a_4h', description: 'a_4', output: 'a_4o', acceptance: 'a_4c', limitation: 'a_4l', evidence: '#report-evidence' },
 ] as const
 
 export function Approach() {
@@ -98,6 +98,22 @@ export function Approach() {
         <span className="approach-feedback-mark" aria-hidden="true">↶</span>
         <div><h3 id="approach-feedback-title">{t('a_5h')}</h3><p>{t('a_5')}</p></div>
       </aside>
+
+      {/* Evidence content pages: the verified stage record, with room for the owner's source notes */}
+      <section className="approach-evidence-pages" aria-label={t('a_evidence_pages')}>
+        {METHODOLOGY_STAGES.map((stage) => (
+          <article key={stage.id} id={`${stage.id}-evidence`} className="approach-evidence-page">
+            <h3>{t(stage.title)} — {t('a_evidence_title')}</h3>
+            <p className="approach-detail">{t(stage.description)}</p>
+            <dl className="approach-evidence-record">
+              <dt>{t('a_output')}</dt><dd>{t(stage.output)}</dd>
+              <dt>{t('a_acceptance')}</dt><dd>{t(stage.acceptance)}</dd>
+              <dt>{t('a_limit')}</dt><dd>{t(stage.limitation)}</dd>
+            </dl>
+            <p className="approach-evidence-placeholder">{t('a_evidence_pending')}</p>
+          </article>
+        ))}
+      </section>
     </Section>
   )
 }
@@ -132,7 +148,7 @@ export function Education() {
           <h3 className="edu-heading">{t('e5k')}</h3>
           <ul className="cert-list">
             {CERTIFICATIONS.map((cert, index) => (
-              <li key={cert.id} className="cert-item" style={{ '--i': index } as CSSProperties}>
+              <li key={cert.id} className={'cert-item stagger-' + index}>
                 <span className="cert-check" aria-hidden="true">✓</span>
                 <span className="cert-title" translate="no">{cert.title}</span>
                 <small>{t('e5t')}</small>
@@ -148,8 +164,6 @@ export function Education() {
 export function Contact() {
   const { t } = useI18n()
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
-  const [formState, setFormState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-  const [submissionKey, setSubmissionKey] = useState('')
   const copyEmail = async () => {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
@@ -157,40 +171,6 @@ export function Contact() {
       setCopyState('copied')
     } catch {
       setCopyState('error')
-    }
-  }
-  const submitContact = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (formState === 'sending') return
-    const form = event.currentTarget
-    const values = new FormData(form)
-    const idempotencyKey = submissionKey || crypto.randomUUID()
-    if (!submissionKey) setSubmissionKey(idempotencyKey)
-    setFormState('sending')
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          'Idempotency-Key': idempotencyKey,
-        },
-        body: JSON.stringify({
-          name: String(values.get('name') ?? ''),
-          email: String(values.get('email') ?? ''),
-          phone: String(values.get('phone') ?? ''),
-          message: String(values.get('message') ?? ''),
-          website: String(values.get('website') ?? ''),
-        }),
-      })
-      const result = await response.json().catch(() => null) as { ok?: boolean } | null
-      if (!response.ok || result?.ok !== true) throw new Error('Contact delivery failed')
-      form.reset()
-      setSubmissionKey('')
-      setFormState('success')
-    } catch {
-      setFormState('error')
     }
   }
   return (
@@ -213,28 +193,6 @@ export function Contact() {
           <p>{t('contact_intro')}</p>
           <div className="contact-link-group"><a className="contact-external" href={LINKEDIN} target="_blank" rel="noopener noreferrer">{t('contact_linkedin_label')}</a><small>{t('contact_linkedin_description')}</small></div>
           <div className="contact-link-group"><a className="contact-external" href={GITHUB} target="_blank" rel="noopener noreferrer">{t('contact_github_label')}</a><small>{t('contact_github_description')}</small></div>
-          <form id="contact-form" className="contact-form" onSubmit={submitContact} onChange={() => { if (formState === 'error') { setSubmissionKey(''); setFormState('idle') } }} aria-busy={formState === 'sending'}>
-            <h3>{t('contact_form_title')}</h3>
-            <label htmlFor="contact-name">{t('contact_form_name')}</label>
-            <input id="contact-name" name="name" type="text" autoComplete="name" maxLength={100} required disabled={formState === 'sending'} />
-            <label htmlFor="contact-email">{t('contact_form_email')}</label>
-            <input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} required disabled={formState === 'sending'} />
-            <label htmlFor="contact-phone">{t('contact_form_phone')}</label>
-            <input id="contact-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} disabled={formState === 'sending'} />
-            <label htmlFor="contact-message">{t('contact_form_message')}</label>
-            <textarea id="contact-message" name="message" rows={5} minLength={10} maxLength={5000} required disabled={formState === 'sending'} />
-            <label className="contact-honeypot" aria-hidden="true">
-              Website
-              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-            </label>
-            <p id="contact-privacy-note" className="contact-privacy-note">{t('contact_form_privacy')}</p>
-            <button className="btn contact-submit-button" type="submit" disabled={formState === 'sending'}>
-              {formState === 'sending' ? t('contact_form_sending') : t('contact_form_send')}
-            </button>
-            <p className="contact-form-status" data-state={formState} role="status" aria-live="polite">
-              {formState === 'success' ? t('contact_form_success') : formState === 'error' ? t('contact_form_error') : formState === 'sending' ? t('contact_form_sending') : ''}
-            </p>
-          </form>
         </div>
       </div>
     </Section>
