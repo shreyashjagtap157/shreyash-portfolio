@@ -1,3 +1,15 @@
+## Verified production state — 8 December 2026
+
+A read-only Cloudflare API inspection on 8 December found the live `shreyash-portfolio` Worker serving deployment `45541e4e-729c-4cea-94e1-a958fd0cfd6c`, version #29 (`47a3bb11-5080-4039-9df9-346c677dd6d0`), created 11 November 2026 at 13:22:54 UTC. No later deployment appeared in its current deployment history.
+
+The successful 1 December main workflow [46598964867](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/46598964867) explicitly skipped the Wrangler deploy step because the `CLOUDFLARE_API_TOKEN` GitHub Actions secret was not configured. Its production URL verification step was skipped too. The 7 December production-browser run [47825685838](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47825685838) recorded 50 passes and 65 failures against the production Worker; the source-level PR suite later passed 115/115. This is a verified deployment gap, not a failure of the current branch's local application suite.
+
+The exact source commit represented by deployed Worker version #29 has not been established. Do not infer or invent that SHA.
+
+No Worker settings, deployments, secrets or production assets were changed during this investigation. The owner must provision the narrowly scoped GitHub Actions secret through repository settings and separately authorize a production deployment from the approved `main` branch. Never add token values to source, documentation, logs or commits. Do not deploy this feature branch.
+
+---
+
 # Deployment and operations
 
 ## Production target

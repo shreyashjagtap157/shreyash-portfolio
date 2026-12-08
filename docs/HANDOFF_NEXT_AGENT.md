@@ -1,3 +1,7 @@
+> **Current operational pointer — 8 December 2026:** this historical handoff is superseded for branch/CI/deployment status by [docs/LOCAL_CONTINUATION.md](LOCAL_CONTINUATION.md), the ordered [docs/NEXT_STEPS.md](NEXT_STEPS.md), and the implementation report [docs/IMPLEMENTATION_AND_FIXES_2026-12-08.md](IMPLEMENTATION_AND_FIXES_2026-12-08.md). Current remote branch: `fix/public-copy-audit`, PR #33 open/draft, base `main` at `0105e6ebcfc8886ea996b9b23cd0dad03656a6d2`, last recorded head `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`, 14 commits ahead / 0 behind. Latest validation: [CI 47988003304](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988003304) passed (0 npm vulnerabilities, 73 unit tests, build, Lighthouse, 115 Playwright tests). Production is behind because the 1 December main CI skipped deploy when `CLOUDFLARE_API_TOKEN` was missing; see [DEPLOYMENT.md](DEPLOYMENT.md). The body below is retained as a historical record and must be reconciled against live source before use.
+
+---
+
 # Portfolio Foundation — Next-Agent Handoff
 
 **Repository:** https://github.com/shreyashjagtap157/shreyash-portfolio  
