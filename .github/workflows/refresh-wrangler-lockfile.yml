@@ -1,15 +1,11 @@
 name: Refresh and verify Wrangler lockfile
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/refresh-wrangler-lockfile.yml'
-      - 'package.json'
-      - 'package-lock.json'
+  push:
+    branches: [fix/public-copy-audit]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   refresh:
@@ -17,6 +13,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -39,10 +37,21 @@ jobs:
           console.log(JSON.stringify({ counts, vulnerabilities: report.vulnerabilities }, null, 2))
           if (!counts || counts.total !== 0) process.exit(1)
           NODE
-      - name: Upload verified lockfile
+      - name: Commit verified lockfile update to the PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(deps): refresh Wrangler and patched WebSocket dependency"
+            git push origin "HEAD:refs/heads/fix/public-copy-audit"
+          else
+            echo "The lockfile is already current."
+          fi
+      - name: Upload audit and toolchain evidence
         uses: actions/upload-artifact@v7
         with:
-          name: verified-wrangler-lockfile
+          name: verified-wrangler-dependency-evidence
           path: |
             package-lock.json
             ${{ runner.temp }}/npm-audit.json
