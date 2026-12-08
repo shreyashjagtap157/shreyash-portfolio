@@ -45,9 +45,41 @@ Read first: `docs/PORTFOLIO_HANDOFF.md` (full history and rules), `docs/DESIGN.m
 - The sandbox used so far has no GitHub credentials; pushes need the GitHub connector with write access. The connector returned 403 on branch creation, so check its permissions before relying on it.
 - Deployment: see `docs/DEPLOYMENT.md`. The README states the Cloudflare Workers Builds trigger can be unreliable.
 
+---
 
-## Current remote PR / security gate update (7 December 2026)
-The copy audit is on remote branch `fix/public-copy-audit`, draft PR #33. It is isolated from the owner's local checkout and does not alter `main`. PR CI installed dependencies successfully, then failed the mandatory dependency audit before typecheck, unit tests, build, Lighthouse or browser tests could run. The audit reports three HIGH findings from `wrangler@4.158.0` -> `miniflare@5.20261104.0-beta` -> `ws@8.21.0`; the GHSA-37g9-w4hg-h9qr fix is `ws@8.23.0` or later. Cloudflare Miniflare has a release with `ws@8.23.1`, and Wrangler 4.171.1 uses Miniflare 5.20261203.0-beta. Current `package.json` already allows Wrangler `^4.0.0`; update the lockfile in a separate, verifiable dependency-security change, then rerun the complete CI. Do not disable the security gate. The historic `work/portfolio-dependency-audit` branch doesn't contain a committed lockfile fix.
-The production-browser scheduled run on 7 December 2026 also failed against the deployed Worker. The deployed-asset revision is not yet reconciled with current `main`; keep deployment blocked.
+## Current continuation status — 8 December 2026
 
-The complete bundle review found 34 remote branch heads: 19 tips are ancestors of `main`; 15 tips diverge. All divergent histories were classified against their corresponding PRs. PRs already merged by squash are intentionally not cherry-picked; PR #30 remains open; old reader-view PR #20 is superseded by #21; PR #29 was closed unmerged with two P1 findings; the dependency-audit experiment is not a reusable lockfile patch. The foundation verification and redesign branches share the same tip.
+The original handoff above is retained as the bundle's historical record. Reconcile its older "still to do" list with the current source tree before implementing items already completed since that handoff was written.
+
+### Remote copy-audit work
+- All five maintained locale JSON files (`en`, `de`, `fr`, `hi`, `mr`) retain the same 337 keys.
+- Eight visitor-facing copy values were rewritten in each locale.
+- `src/i18n/copy-guard.test.ts` rejects selected internal directive wording across every locale. It uses `fileURLToPath(import.meta.url)` and `dirname` because the package is ESM.
+- German, French, Hindi and Marathi still require native-speaker review.
+
+### Dependency security
+- The old lockfile was pinning Wrangler 4.158.0, Miniflare 5.20261104.0-beta and ws 8.21.0.
+- The committed, CI-generated lockfile now pins Wrangler 4.171.1, Miniflare 5.20261203.0-beta and ws 8.23.1.
+- `npm ci` passed and `npm audit` reports zero vulnerabilities. Do not revert the lockfile to the earlier vulnerable versions.
+- The one-off lockfile refresh workflow has been removed; it is not part of the final PR diff.
+
+### CI evidence
+Portfolio CI run `47972518290` passed on commit `3540e30d87ff99ee6da9b91c972d833d65e503d4`:
+- typecheck: pass
+- Vitest: 73/73 pass
+- production build/prerender/assets: pass
+- Lighthouse budgets: pass
+- Playwright: 115/115 pass
+- dependency audit: 0 vulnerabilities
+- deployment was skipped for this PR; production was not changed.
+
+The bundle's original work log and this run are different evidence snapshots. Use the dated `docs/work-log/2026-12-08.md` as the current CI record.
+
+### Production and content gates
+- Scheduled production-browser run on 7 December had 50 passes and 65 failures against the deployed Workers URL. The source-level PR Playwright suite now passes, but this does not prove the deployed Worker matches the current source. Investigate deployment drift separately; do not deploy as a workaround.
+- CDAC PG-DAC remains hidden in production data pending confirmation of exact institution/centre and qualification wording. Both preserved design previews visibly include it; treat that portion as provisional.
+- The four translated locales need native-speaker review.
+- The two HTML files in `design/` are static design references only. The Parth-style preview did not have a prior browser test; current checks cover HTML structure, duplicate IDs and JavaScript syntax only.
+
+### Local-work protection
+The owner's local checkout was not accessed. Continue using the isolated feature branch and PR #33. Do not reset, rebase, clean or overwrite the owner's local checkout. Do not merge or deploy until the remaining owner/release gates are cleared.
