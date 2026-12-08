@@ -4,9 +4,10 @@
 **Repository:** https://github.com/shreyashjagtap157/shreyash-portfolio  
 **Working branch:** `fix/public-copy-audit`  
 **Pull request:** [#33 — Audit visitor-facing copy across all locales](https://github.com/shreyashjagtap157/shreyash-portfolio/pull/33) — open, draft  
-**Latest verified branch head at handoff preparation:** `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`  
+**Last application-code validation head:** `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`  
+**Latest documentation-inclusive validation head:** `dc058585255303ea68f8ea44750d1595079f4812`  
 **Base:** `main` at `0105e6ebcfc8886ea996b9b23cd0dad03656a6d2` (1 December 2026)  
-**Branch relationship:** 14 commits ahead of `main`, 0 behind at the last comparison. Re-fetch and compare before merging or rebasing.
+**Branch relationship at documentation-inclusive head `dc058585`:** 15 commits ahead of `main`, 0 behind. Re-fetch and compare before merging or rebasing; subsequent handoff commits may advance the branch.
 
 > **Start here for the current task.** This document is the current operational handoff. Older handoffs and work logs are retained for history, but their older branch names, CI results, production assumptions and open-item lists are not the current state where they conflict with this document.
 
@@ -29,7 +30,7 @@
 | Deployment secret | `CLOUDFLARE_API_TOKEN` absent during the 1 December main CI run; deploy and post-deploy checks skipped |
 | Release decision | Keep PR draft until the owner reviews content/design and resolves deployment readiness |
 
-The latest full CI run recorded during this handoff is [47988003304](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988003304), on `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`.
+The latest full CI run recorded during this handoff is [47988865332](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988865332), on documentation-inclusive head `dc058585255303ea68f8ea44750d1595079f4812`.
 
 ## 2. How to continue locally without losing existing work
 
@@ -88,7 +89,7 @@ git rev-list --count HEAD..origin/main
 git diff --stat origin/main...HEAD
 ```
 
-The expected remote head at this handoff is `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`; expected comparison was 14 ahead / 0 behind. If the branch has advanced since this document was written, use the fetched remote head and current CI rather than forcing the old SHA.
+At the completed documentation-inclusive validation snapshot, the remote head was `dc058585255303ea68f8ea44750d1595079f4812`, 15 ahead / 0 behind `main`. If the branch has advanced since this document was written, use the fetched remote head and current CI rather than forcing the old SHA.
 
 ## 3. Local environment and validation
 

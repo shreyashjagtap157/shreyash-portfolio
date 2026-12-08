@@ -4,7 +4,8 @@
 **Branch:** `fix/public-copy-audit`  
 **PR:** [#33](https://github.com/shreyashjagtap157/shreyash-portfolio/pull/33)  
 **Base:** `main` at `0105e6ebcfc8886ea996b9b23cd0dad03656a6d2`  
-**Verified branch head:** `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`
+**Application/code validation head:** `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`  
+**Documentation-inclusive validation head:** `dc058585255303ea68f8ea44750d1595079f4812` (15 ahead / 0 behind at last comparison)
 
 This document records the implementations and fixes made during the 7–8 December 2026 work and preserved on the remote branch. It distinguishes repository changes from inspections and owner-controlled items.
 
@@ -144,7 +145,7 @@ The current work is isolated to `fix/public-copy-audit`; the branch was 14 commi
 
 ## 6. CI evidence on the final verified head
 
-Portfolio CI run [47988003304](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988003304) completed successfully on `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`:
+Portfolio CI run [47988865332](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988865332) completed successfully on documentation-inclusive head `dc058585255303ea68f8ea44750d1595079f4812`:
 
 | Check | Result |
 |---|---:|
@@ -182,14 +183,20 @@ No Cloudflare resources, deployment settings, versions, secrets or production as
 
 ## 8. Files changed on this branch
 
-The final comparison against `main` contained these 14 files:
+The current docs package is included in this branch. The full comparison against `main` is:
+
+The final comparison against `main` contained these 22 files:
 
 ```text
+README.md
 design/README.md
 design/shreyash-portfolio-combined-preview.html
 design/shreyash-portfolio-parth-style-preview.html
 docs/AGENT_PROMPT.md
 docs/HANDOFF_NEXT_AGENT_OUTPUT.md
+docs/IMPLEMENTATION_AND_FIXES_2026-12-08.md
+docs/LOCAL_CONTINUATION.md
+docs/NEXT_STEPS.md
 docs/work-log/2026-12-07.md
 docs/work-log/2026-12-08.md
 package-lock.json
@@ -201,7 +208,7 @@ src/i18n/locales/hi.json
 src/i18n/locales/mr.json
 ```
 
-The additional local continuation documentation is being added as a follow-up doc-only change on the same remote branch; its commit and CI result are recorded in the dated work log after validation.
+The documentation-inclusive follow-up added the local continuation guide, next-step plan, implementation report, documentation index, README links and current-state pointers in the historical handoffs. The exact changed-file list below is the final comparison against `main` at the time of this report.
 
 ## 9. Explicitly unresolved
 
