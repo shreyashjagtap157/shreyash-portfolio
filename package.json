@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "npm run build && wrangler dev --port 8787",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build && node tools/prerender.mjs && node tools/render-og-image.mjs && node tools/render-readme-screenshot.mjs && python3 tools/resume.py && node tools/check-bundle-size.mjs && node tools/check-public-surface.mjs",
+    "build": "tsc --noEmit && vite build && node tools/prerender.mjs && node tools/render-og-image.mjs && node tools/render-readme-screenshot.mjs && node tools/run-python.mjs tools/resume.py && node tools/check-bundle-size.mjs && node tools/check-public-surface.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",
     "test": "npm run test:unit",
