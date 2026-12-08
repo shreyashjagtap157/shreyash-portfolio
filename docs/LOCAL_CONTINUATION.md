@@ -5,9 +5,10 @@
 **Working branch:** `fix/public-copy-audit`  
 **Pull request:** [#33 — Audit visitor-facing copy across all locales](https://github.com/shreyashjagtap157/shreyash-portfolio/pull/33) — open, draft  
 **Last application-code validation head:** `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`  
-**Latest documentation-inclusive validation head:** `dc058585255303ea68f8ea44750d1595079f4812`  
+**Latest full-suite documentation head:** `dc058585255303ea68f8ea44750d1595079f4812`  
+**Latest status-sync head at this snapshot:** `4a63baa4561022d6821bea847c265cc256028769`  
 **Base:** `main` at `0105e6ebcfc8886ea996b9b23cd0dad03656a6d2` (1 December 2026)  
-**Branch relationship at documentation-inclusive head `dc058585`:** 15 commits ahead of `main`, 0 behind. Re-fetch and compare before merging or rebasing; subsequent handoff commits may advance the branch.
+**Branch relationship at status-sync head `4a63baa`:** 16 commits ahead of `main`, 0 behind. This record is a dated snapshot; fetch and compare the live ref before local work, merging or rebasing.
 
 > **Start here for the current task.** This document is the current operational handoff. Older handoffs and work logs are retained for history, but their older branch names, CI results, production assumptions and open-item lists are not the current state where they conflict with this document.
 
@@ -30,7 +31,7 @@
 | Deployment secret | `CLOUDFLARE_API_TOKEN` absent during the 1 December main CI run; deploy and post-deploy checks skipped |
 | Release decision | Keep PR draft until the owner reviews content/design and resolves deployment readiness |
 
-The latest full CI run recorded during this handoff is [47988865332](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988865332), on documentation-inclusive head `dc058585255303ea68f8ea44750d1595079f4812`.
+The latest completed full-suite run recorded here is [47988865332](https://github.com/shreyashjagtap157/shreyash-portfolio/actions/runs/47988865332), on documentation-inclusive head `dc058585255303ea68f8ea44750d1595079f4812`. A further status-sync commit `4a63baa` was pushed afterwards; its CI run `47989266203` was triggered on that exact head. Fetch the live branch and Actions status before relying on a newer snapshot.
 
 ## 2. How to continue locally without losing existing work
 

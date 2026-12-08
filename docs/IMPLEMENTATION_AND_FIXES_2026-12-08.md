@@ -5,7 +5,7 @@
 **PR:** [#33](https://github.com/shreyashjagtap157/shreyash-portfolio/pull/33)  
 **Base:** `main` at `0105e6ebcfc8886ea996b9b23cd0dad03656a6d2`  
 **Application/code validation head:** `96eb2af0d8d9d05603b7820a8b365eb3e8b8210a`  
-**Documentation-inclusive validation head:** `dc058585255303ea68f8ea44750d1595079f4812` (15 ahead / 0 behind at last comparison)
+**Documentation-inclusive full-suite validation head:** `dc058585255303ea68f8ea44750d1595079f4812` (15 ahead / 0 behind); subsequent status-sync head `4a63baa4561022d6821bea847c265cc256028769` was 16 ahead / 0 behind at last comparison.
 
 This document records the implementations and fixes made during the 7–8 December 2026 work and preserved on the remote branch. It distinguishes repository changes from inspections and owner-controlled items.
 
@@ -185,7 +185,7 @@ No Cloudflare resources, deployment settings, versions, secrets or production as
 
 The current docs package is included in this branch. The full comparison against `main` is:
 
-The final comparison against `main` contained these 22 files:
+The final comparison at status-sync head `4a63baa` against `main` contained these 22 files:
 
 ```text
 README.md
@@ -193,10 +193,14 @@ design/README.md
 design/shreyash-portfolio-combined-preview.html
 design/shreyash-portfolio-parth-style-preview.html
 docs/AGENT_PROMPT.md
+docs/DEPLOYMENT.md
+docs/HANDOFF_NEXT_AGENT.md
 docs/HANDOFF_NEXT_AGENT_OUTPUT.md
 docs/IMPLEMENTATION_AND_FIXES_2026-12-08.md
 docs/LOCAL_CONTINUATION.md
 docs/NEXT_STEPS.md
+docs/PORTFOLIO_HANDOFF.md
+docs/README.md
 docs/work-log/2026-12-07.md
 docs/work-log/2026-12-08.md
 package-lock.json
@@ -208,7 +212,7 @@ src/i18n/locales/hi.json
 src/i18n/locales/mr.json
 ```
 
-The documentation-inclusive follow-up added the local continuation guide, next-step plan, implementation report, documentation index, README links and current-state pointers in the historical handoffs. The exact changed-file list below is the final comparison against `main` at the time of this report.
+The documentation-inclusive follow-up added the local continuation guide, next-step plan, implementation report, documentation index, README links, deployment evidence and current-state pointers in the historical handoffs. The status-sync commit followed the successful full-suite run to reconcile the final branch snapshot. The exact changed-file list above is the 22-file comparison against `main` at status-sync head `4a63baa`.
 
 ## 9. Explicitly unresolved
 
