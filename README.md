@@ -24,7 +24,11 @@ npx playwright install chromium
 npm run dev
 ```
 
-The default development command builds the static application and starts the Cloudflare Worker locally. For Vite hot reload, use `npm run dev:ui`.
+On Windows, if `python3` is not on `PATH`, use `py -3 -m pip install -r requirements.txt`. The build resolves `python3`, `python` or `py -3` automatically.
+
+The default development command builds the static application and starts the Cloudflare Worker locally. For Vite hot reload, use `npm run dev:ui`; it proxies `/api` to port 8787, so run `npx wrangler dev --port 8787` alongside it when you need the GitHub activity or contact endpoints. Without the Worker, those API calls return a 500 and the activity panel shows its unavailable state.
+
+For the GitHub activity and contact APIs, copy `.dev.vars.example` to `.dev.vars` and fill in the secrets locally; `.dev.vars` is gitignored. Without `GITHUB_TOKEN`, the Worker falls back to public Atom events and returns 502 when neither upstream data nor cache is available — the panel shows its unavailable state rather than fabricated data.
 
 ## Verification
 

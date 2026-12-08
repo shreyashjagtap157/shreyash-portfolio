@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useI18n } from '../i18n/I18nProvider'
 import { SYSTEMS, SYSTEM_DOMAINS, type SystemDomain } from '../data/systems'
 
@@ -69,8 +69,8 @@ export function HeroExplorer() {
           <p className="explorer-blurb">{system.blurb} <span className="explorer-count" title={String(system.nodes.length)}>{system.nodes.length}</span></p>
           <div className="explorer-nodes" aria-label={t('explorer_nodes')} key={system.id}>
             {system.nodes.map((node, index) => (
-              <button type="button" key={node.id} id={'explorer-node-' + system.id + '-' + node.id} className="explorer-node"
-                aria-pressed={selected === node.id} data-state={node.state} style={{ '--i': index } as CSSProperties}
+              <button type="button" key={node.id} id={'explorer-node-' + system.id + '-' + node.id} className={'explorer-node stagger-' + index}
+                aria-pressed={selected === node.id} data-state={node.state}
                 onClick={() => setSelected(node.id)} onKeyDown={event => onNodeKey(event, index)}>
                 <span>{node.title}</span><small>{node.status}</small>
               </button>

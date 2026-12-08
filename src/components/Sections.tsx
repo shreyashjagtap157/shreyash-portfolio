@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { MotionControl } from './MotionControl'
 import { Section } from './Section'
 import { SKILLS } from '../data/projects'
@@ -132,7 +132,7 @@ export function Education() {
           <h3 className="edu-heading">{t('e5k')}</h3>
           <ul className="cert-list">
             {CERTIFICATIONS.map((cert, index) => (
-              <li key={cert.id} className="cert-item" style={{ '--i': index } as CSSProperties}>
+              <li key={cert.id} className={'cert-item stagger-' + index}>
                 <span className="cert-check" aria-hidden="true">✓</span>
                 <span className="cert-title" translate="no">{cert.title}</span>
                 <small>{t('e5t')}</small>

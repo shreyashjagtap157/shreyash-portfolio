@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { useReveal } from '../motion/useReveal'
 
 export interface TimelineEntry {
@@ -16,7 +15,7 @@ export function Timeline({ entries, label, itemClass }: { entries: TimelineEntry
   return (
     <ol className="tl" ref={ref} data-reveal aria-label={label}>
       {entries.map((entry, index) => (
-        <li key={entry.id} className={'tl-item ' + itemClass} data-current={entry.current ? 'true' : undefined} style={{ '--i': index } as CSSProperties}>
+        <li key={entry.id} className={'tl-item ' + itemClass + ' stagger-' + index} data-current={entry.current ? 'true' : undefined}>
           <span className="tl-dot" aria-hidden="true" />
           <div className="tl-card">
             <div className="tl-when">{entry.when}</div>
