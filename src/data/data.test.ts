@@ -50,7 +50,7 @@ describe('education and certifications', () => {
   it('keeps unconfirmed education unpublished', () => {
     expect(EDUCATION.some(record => !record.visible && record.pending)).toBe(true)
     expect(visibleEducation().every(record => record.visible)).toBe(true)
-    expect(visibleEducation().map(record => record.id)).toEqual(['pict'])
+    expect(visibleEducation().map(record => record.id)).toEqual(['hsc', 'pict'])
   })
   it('lists the Anthropic Academy courses side by side', () => {
     expect(CERTIFICATIONS.map(cert => cert.title)).toEqual(['Claude 101', 'Building with the Claude API', 'Claude Code in Action', 'Introduction to MCP'])

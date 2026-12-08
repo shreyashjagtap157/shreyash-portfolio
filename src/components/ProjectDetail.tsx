@@ -10,26 +10,26 @@ export function ProjectDetail({ project }: { project: Project }) {
 
   useEffect(() => {
     const root = document.documentElement
-    const previousScrollBehavior = root.style.scrollBehavior
-    // Align the detail card 16px below the sticky site header. Layout can still shift while the lazy
-    // chunk, fonts and images settle, so the alignment is repeated a few times and then released.
+    // Align the detail card a comfortable distance below the sticky site header.
+    // A class toggled on <html> keeps this CSP-safe (no inline style attribute).
+    // Layout can shift while the chunk, fonts and images settle, so repeat briefly.
     const align = () => {
       const element = document.getElementById('project-detail')
       if (!element) return
       const header = document.querySelector<HTMLElement>('.site-header, .toolbar')
-      const gap = element.getBoundingClientRect().top - (header?.getBoundingClientRect().bottom ?? 0) - 16
+      const gap = element.getBoundingClientRect().top - (header?.getBoundingClientRect().bottom ?? 0) - 20
       if (Math.abs(gap) > 1) window.scrollBy(0, gap)
     }
-    root.style.scrollBehavior = 'auto'
+    root.classList.add('scroll-instant')
     document.getElementById('project-detail')?.scrollIntoView({ block: 'start', behavior: 'auto' })
     const frame = window.requestAnimationFrame(align)
-    const timers = [120, 350].map(delay => window.setTimeout(align, delay))
-    const release = window.setTimeout(() => { root.style.scrollBehavior = previousScrollBehavior }, 400)
+    const timers = [120, 350, 700].map(delay => window.setTimeout(align, delay))
+    const release = window.setTimeout(() => root.classList.remove('scroll-instant'), 800)
     return () => {
       window.cancelAnimationFrame(frame)
       timers.forEach(window.clearTimeout)
       window.clearTimeout(release)
-      root.style.scrollBehavior = previousScrollBehavior
+      root.classList.remove('scroll-instant')
     }
   }, [project.id])
   return (

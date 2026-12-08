@@ -33,6 +33,24 @@ export function Header({ readerView, onReaderViewChange }: HeaderProps) {
   const navStrip = useRef<HTMLElement>(null)
   const translatedCopyUrl = 'https://translate.google.com/translate?sl=en&tl=' + lang + '&u=' + encodeURIComponent('https://shreyash-portfolio.ssjagtap2016.workers.dev/')
 
+  // Page progress drives the monogram's trailing mark. We use a data attribute
+  // and CSS scroll-driven animation where available, so no inline styles are
+  // needed under the strict CSP.
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      document.documentElement.dataset.pageProgress = String(Math.round(progress * 100))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(entries => {

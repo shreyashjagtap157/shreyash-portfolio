@@ -71,7 +71,7 @@ function HeliosArt() {
       <rect className="art-boundary" x={96} y={12} width={174} height={122} rx={10} />
       <text className="art-caption" x={183} y={28}>trusted boundary</text>
       <circle className="art-box primary" cx={183} cy={82} r={28} />
-      <text x={183} y={85}>symbolic core</text>
+      <text x={183} y={80} dominantBaseline="middle">symbolic core</text>
       <rect className="art-box" x={8} y={64} width={60} height={34} rx={3} />
       <text x={38} y={77}>LLM</text>
       <text x={38} y={89}>peripherals</text>

@@ -9,9 +9,12 @@
 .topline .container{min-height:1.7rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .topline span:last-child{text-align:end}
 
-/* Brand: lowercase "s." monogram with terminal-style blinking period. */
-.brand-mark{display:inline-grid;place-items:center;min-width:2.1rem;height:2.1rem;color:var(--ac);font-size:1.55rem;font-weight:800;line-height:1;letter-spacing:-.05em}
-.brand-mark-dot{display:inline-block;animation:v3-mark-blink 2.8s steps(1,end) infinite}
+/* Brand: lowercase "s." monogram. The trailing mark stretches into a
+   scroll-progress rule, driven by the root's data-page-progress attribute. */
+.brand-mark{position:relative;display:inline-grid;place-items:center;min-width:2.1rem;height:2.1rem;color:var(--ac);font-size:1.55rem;font-weight:800;line-height:1;letter-spacing:-.05em}
+.brand-mark-dot{position:absolute;bottom:.15em;left:50%;transform:translateX(-50%);width:.28em;height:.12em;border-radius:999px;background:var(--ac);transition:width var(--p-duration-base) var(--p-ease-out)}
+html[data-page-progress]:not([data-page-progress="0"]) .brand-mark-dot{width:.75em}
+@media (prefers-reduced-motion:reduce){.brand-mark-dot{transition:none}}
 .site-brand-text{display:grid;gap:.18rem;line-height:1.1;min-width:0}
 .site-brand-designation{color:var(--mut);font-family:var(--m);font-size:.56rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -20,13 +23,13 @@
 @media (min-width:48.01rem){
   /* The floating pill is slightly taller after the glass treatment; keep
      scrolled targets at least 8px below its bottom edge. */
-  html{scroll-padding-top:6rem}
+  html{scroll-padding-top:6.25rem}
   .site-header{position:sticky;top:.75rem;z-index:50;display:flex;justify-content:center;padding:0 .75rem;background:none;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-  .site-header .container.site-header-inner{width:fit-content;max-width:100%;min-height:0;gap:clamp(.8rem,1.6vw,1.4rem);padding:.5rem .9rem .5rem .7rem;border:1px solid color-mix(in srgb,var(--fg) 22%,var(--s-glass-line));border-radius:var(--p-radius-pill);background:linear-gradient(115deg,color-mix(in srgb,var(--fg) 7%,transparent),transparent 42%),color-mix(in srgb,var(--s-surface-solid) 58%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 26%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--fg) 8%,transparent),0 0 0 1px color-mix(in srgb,var(--ac) 18%,transparent),var(--s-shadow-2);animation:v3-tab-in calc(var(--mo)*520ms) var(--p-ease-out) both;animation-delay:calc(var(--mo)*80ms)}
+  .site-header .container.site-header-inner{width:fit-content;max-width:100%;min-height:0;gap:clamp(.8rem,1.6vw,1.4rem);padding:.5rem .9rem .5rem .7rem;border:1px solid color-mix(in srgb,var(--fg) 22%,var(--s-glass-line));border-radius:var(--p-radius-pill);background:linear-gradient(115deg,color-mix(in srgb,var(--fg) 7%,transparent),transparent 42%),color-mix(in srgb,var(--s-surface-solid) 58%,transparent);-webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 30%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--fg) 10%,transparent),0 0 0 1px color-mix(in srgb,var(--ac) 22%,transparent),var(--s-shadow-2);animation:v3-tab-in calc(var(--mo)*520ms) var(--p-ease-out) both;animation-delay:calc(var(--mo)*80ms)}
   .site-nav{flex:0 1 auto;flex-wrap:nowrap;gap:clamp(.3rem,.6vw,.55rem);padding:.15rem;border-radius:var(--p-radius-pill)}
   .site-nav a{display:inline-flex;align-items:center;min-height:1.9rem;padding:.35rem .7rem;border:1px solid transparent;border-radius:var(--p-radius-pill);font-size:.72rem;font-weight:600;transition:color var(--p-duration-fast) ease,background var(--p-duration-fast) ease,border-color var(--p-duration-fast) ease}
   .site-nav a:hover{color:var(--ac);border-color:var(--s-glass-line);background:var(--s-surface-muted)}
-  .site-nav a.active{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent);box-shadow:none}
+  .site-nav a.active{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent);box-shadow:none;border-radius:var(--p-radius-pill)}
   @supports not ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){
     .site-header .container.site-header-inner{background:var(--s-surface-solid);animation:none}
   }

@@ -9,6 +9,7 @@ export interface EducationRecord {
   pending?: string
 }
 export const EDUCATION: EducationRecord[] = [
+  { id: 'hsc', i18n: 'e0', visible: true },
   { id: 'pict', i18n: 'e4', visible: true },
   {
     id: 'cdac-pgdac', title: 'CDAC PG-DAC', when: '2024', visible: false,

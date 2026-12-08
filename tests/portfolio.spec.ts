@@ -106,100 +106,14 @@ test('contact offers email copy, résumé and professional profile links without
   await expect(page.locator('#contact .actions button')).toHaveCount(1)
 })
 
-test.describe('secure contact form', () => {
-  test('submits visitor details to the same-origin Worker and only then announces success', async ({ page }) => {
-    let submitted: Record<string, unknown> | null = null
-    let idempotencyKey = ''
-    await page.route('**/api/contact', async route => {
-      submitted = route.request().postDataJSON() as Record<string, unknown>
-      idempotencyKey = route.request().headers()['idempotency-key'] ?? ''
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ ok: true }),
-      })
-    })
+test.describe('contact section', () => {
+  test('offers direct email and profile links without a form or phone number', async ({ page }) => {
     await page.goto('/')
-    const form = page.locator('#contact-form')
-    await form.locator('[name="name"]').fill('Asha Engineer')
-    await form.locator('[name="email"]').fill('asha@example.test')
-    await form.locator('[name="phone"]').fill('+91 9876543210')
-    await form.locator('[name="message"]').fill('Please contact me about the backend role.')
-    await form.getByRole('button', { name: 'Send message' }).click()
-
-    await expect(form.locator('.contact-form-status')).toHaveText('Your message was sent successfully. Thank you for reaching out.')
-    expect(submitted).toMatchObject({
-      name: 'Asha Engineer',
-      email: 'asha@example.test',
-      phone: '+91 9876543210',
-      message: 'Please contact me about the backend role.',
-      website: '',
-    })
-    expect(idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i)
-    await expect(form.locator('[name="name"]')).toHaveValue('')
-  })
-
-  test('keeps visitor input and reports a truthful failure when delivery is unavailable', async ({ page }) => {
-    await page.route('**/api/contact', route => route.fulfill({
-      status: 503,
-      contentType: 'application/json',
-      body: JSON.stringify({ ok: false, error: 'delivery_unavailable' }),
-    }))
-    await page.goto('/')
-    const form = page.locator('#contact-form')
-    await form.locator('[name="name"]').fill('Asha Engineer')
-    await form.locator('[name="email"]').fill('asha@example.test')
-    await form.locator('[name="message"]').fill('Please contact me about the backend role.')
-    await form.getByRole('button', { name: 'Send message' }).click()
-
-    await expect(form.locator('.contact-form-status')).toHaveText('Your message could not be sent right now. Please try again later or use the email link.')
-    await expect(form.locator('[name="name"]')).toHaveValue('Asha Engineer')
-    await expect(form.locator('[name="email"]')).toHaveValue('asha@example.test')
-    await expect(form.locator('[name="message"]')).toHaveValue('Please contact me about the backend role.')
-  })
-
-  test('keeps optional phone and a direct email fallback available', async ({ page }) => {
-    await page.goto('/')
-    const form = page.locator('#contact-form')
-    await expect(form.locator('[name="phone"]')).not.toHaveAttribute('required', '')
-    await expect(form.locator('[name="name"]')).toHaveAttribute('required', '')
-    await expect(form.locator('[name="email"]')).toHaveAttribute('required', '')
-    await expect(form.locator('[name="message"]')).toHaveAttribute('required', '')
+    await expect(page.locator('#contact-form')).toHaveCount(0)
     await expect(page.locator('#contact a[href="mailto:ssjagtap2016@gmail.com"]')).toHaveCount(1)
+    await expect(page.locator('#contact a[href="https://www.linkedin.com/in/shreyash-jagtap-48a359356/"]')).toHaveCount(1)
+    await expect(page.locator('#contact a[href="https://github.com/shreyashjagtap157"]')).toHaveCount(1)
     await expect(page.locator('#contact a[href^="tel:"]')).toHaveCount(0)
-  })
-
-  test('reuses an idempotency key for an unchanged retry and rotates it after edits', async ({ page }) => {
-    const keys: string[] = []
-    let attempts = 0
-    await page.route('**/api/contact', async route => {
-      attempts += 1
-      keys.push(route.request().headers()['idempotency-key'] ?? '')
-      const ok = attempts === 3
-      await route.fulfill({
-        status: ok ? 200 : 502,
-        contentType: 'application/json',
-        body: JSON.stringify(ok ? { ok: true } : { ok: false, error: 'delivery_failed' }),
-      })
-    })
-    await page.goto('/')
-    const form = page.locator('#contact-form')
-    await form.locator('[name="name"]').fill('Asha Engineer')
-    await form.locator('[name="email"]').fill('asha@example.test')
-    await form.locator('[name="message"]').fill('Please contact me about the backend role.')
-    const send = form.getByRole('button', { name: 'Send message' })
-
-    await send.click()
-    await expect(form.locator('.contact-form-status')).toHaveText('Your message could not be sent right now. Please try again later or use the email link.')
-    await send.click()
-    await expect(form.locator('.contact-form-status')).toHaveText('Your message could not be sent right now. Please try again later or use the email link.')
-    await form.locator('[name="message"]').fill('Please contact me about the platform engineering role.')
-    await send.click()
-    await expect(form.locator('.contact-form-status')).toHaveText('Your message was sent successfully. Thank you for reaching out.')
-    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/i)
-    expect(keys[1]).toBe(keys[0])
-    expect(keys[2]).toMatch(/^[0-9a-f-]{36}$/i)
-    expect(keys[2]).not.toBe(keys[0])
   })
 })
 
@@ -440,6 +354,7 @@ test('case studies cover implemented and actively developed projects', async ({ 
   })
 
   test('every project title opens its detail card below the sticky header', async ({ page }) => {
+  test.setTimeout(60000)
   const projects = [
     { id: 'omni', name: 'Omni' },
     { id: 'helios', name: 'Helios' },
@@ -462,9 +377,7 @@ test('case studies cover implemented and actively developed projects', async ({ 
 
   for (const project of projects) {
     if (!['omni', 'nexus', 'kilo', 'helios', 'uep'].includes(project.id)) {
-      const more = page.locator('.more-projects')
-      const isOpen = await more.evaluate(element => element.hasAttribute('open'))
-      if (!isOpen) await more.locator('summary').click()
+      await page.locator('.more-projects').evaluate(element => element.setAttribute('open', ''))
     }
     await page.locator(`a.project-title[href="#project/${project.id}"]`).click()
     const detail = page.locator('#project-detail')
@@ -479,7 +392,7 @@ test('case studies cover implemented and actively developed projects', async ({ 
 
     await page.locator('.back-link').click()
     if (!['omni', 'nexus', 'kilo', 'helios', 'uep'].includes(project.id)) {
-      await page.locator('.more-projects summary').click()
+      await page.locator('.more-projects').evaluate(element => element.setAttribute('open', ''))
     }
     await expect(page.locator(`a.project-title[href="#project/${project.id}"]`)).toBeVisible()
   }

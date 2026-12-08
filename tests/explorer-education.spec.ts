@@ -22,7 +22,7 @@ test('system explorer shows a different set of components for each system', asyn
 
 test('education is a timeline beside the courses and does not publish unconfirmed entries', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#education .education-item')).toHaveCount(1)
+  await expect(page.locator('#education .education-item')).toHaveCount(2)
   await expect(page.locator('#education .cert-item')).toHaveCount(4)
   await expect(page.locator('#education')).toContainText('Anthropic Academy')
   await expect(page.locator('#education')).not.toContainText('CDAC')
