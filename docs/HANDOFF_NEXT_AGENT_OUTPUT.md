@@ -83,3 +83,9 @@ The bundle's original work log and this run are different evidence snapshots. Us
 
 ### Local-work protection
 The owner's local checkout was not accessed. Continue using the isolated feature branch and PR #33. Do not reset, rebase, clean or overwrite the owner's local checkout. Do not merge or deploy until the remaining owner/release gates are cleared.
+
+
+### Verified production deployment gap — 8 December 2026
+A read-only Cloudflare account query shows that the live `shreyash-portfolio` Worker is serving version #29 (`47a3bb11-5080-4039-9df9-346c677dd6d0`), deployed 11 November 2026 at 13:22:54 UTC. There are no later deployments in its current history. The 1 December successful `main` CI run `46598964867` skipped deployment because `CLOUDFLARE_API_TOKEN` was not configured, and also skipped deployed-URL verification. This explains why the live Worker can lag behind the checked-in `main`; it is not a failing code test on the current branch. The exact source commit of deployed version #29 has not been determined.
+
+No Cloudflare resource was modified. The owner must provision the existing workflow's GitHub Actions secret through the appropriate account controls and separately authorize any production deployment. Do not add secrets or deploy from this feature branch.
