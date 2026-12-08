@@ -186,7 +186,7 @@ Record the actual merge SHA, deploy ID, production smoke evidence, content appro
 - Do not deploy directly from the feature branch.
 - Do not reset, clean, overwrite or rebase the user's local checkout.
 - Do not revert the patched Wrangler lockfile.
-- Do not publish CDAC PG-DAC until its wording is confirmed.
+- CDAC PG-DAC was published on 8 December 2026 with owner-approved preview wording; the earlier "keep hidden until confirmed" gate is closed by that decision.
 - Do not represent specification-only, candidate, prototype or alpha projects as production-qualified.
 - Do not claim translated copy is approved without native-speaker review.
 - Do not treat static design previews as production UI or as evidence of product functionality.

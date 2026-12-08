@@ -14,6 +14,6 @@ These files are retained from the supplied `shreyash-portfolio.bundle` as review
 
 ## Content caveat
 
-Both previews show a CDAC PG-DAC education row. The current production data file `src/data/credentials.ts` has that record set to `visible: false` pending confirmation of the exact institution/centre and qualification wording against the résumé. Do not use the preview's CDAC row as permission to publish it in the production portfolio.
+Both previews show a CDAC PG-DAC education row. The production data file `src/data/credentials.ts` previously kept that record hidden pending wording confirmation. On 8 December 2026 the owner explicitly authorized publishing it using the preview wording ("Post Graduate Diploma in Advanced Computing · completed 2024"); the record is now `visible: true`. This is an owner decision, not a claim that the résumé confirms it — the résumé contains no CDAC entry.
 
 Other claims, dates, project status labels and links in these static previews must also be checked against the current source data before any reuse. In particular, keep project maturity accurate and do not turn specification-only or experimental work into an implementation claim.

@@ -12,8 +12,10 @@ export const EDUCATION: EducationRecord[] = [
   { id: 'hsc', i18n: 'e0', visible: true },
   { id: 'pict', i18n: 'e4', visible: true },
   {
-    id: 'cdac-pgdac', title: 'CDAC PG-DAC', when: '2024', visible: false,
-    pending: 'Publish after the exact institution or centre and qualification wording are confirmed against the résumé.',
+    id: 'cdac-pgdac',
+    title: 'CDAC PG-DAC — Post Graduate Diploma in Advanced Computing',
+    when: 'Completed 2024',
+    visible: true,
   },
 ]
 export interface Certification { id: string; title: string }
