@@ -131,7 +131,7 @@
   "activity_loading": "GitHub ॲक्टिव्हिटी लोड होत आहे…",
   "activity_scope": "GitHub कडून मिळालेले अलीकडील सार्वजनिक push events. हा संपूर्ण activity feed नाही; खाजगी repository events यात समाविष्ट नाहीत.",
   "activity_setup_label": "लाइव GitHub क्रियाकलाप कसे सक्षम करावे",
-  "activity_setup_body": "लाइव योगदान डेटासाठी सर्व्हरवर GitHub टोकन आवश्यक आहे. स्थानिक पद्धतीने .dev.vars.example ची .dev.vars मध्ये कॉपी करा, GITHUB_TOKEN=तुमचे_टोकन जोडा आणि wrangler dev पुन्हा चालवा. उत्पादनात 'wrangler secret put GITHUB_TOKEN' ने Cloudflare Worker secret जोडा. टोकन सर्व्हरवर राहतो; ब्राउझरला कधीच मिळत नाही.",
+  "activity_setup_body": "लाइव योगदान डेटासाठी सर्व्हरवर GitHub टोकन आवश्यक आहे. स्थानिक पद्धतीने .env तयार करण्यासाठी npm run env:init चालवा, त्यात GITHUB_TOKEN=तुमचे_टोकन जोडा आणि npm run dev पुन्हा चालवा. उत्पादनात 'wrangler secret put GITHUB_TOKEN' ने Cloudflare Worker secret जोडा. टोकन सर्व्हरवर राहतो; ब्राउझरला कधीच मिळत नाही.",
   "activity_stale": "ॲक्टिव्हिटीचे काही स्रोत रिफ्रेश करता आले नाहीत. उपलब्ध असल्यास शेवटचा यशस्वीरीत्या कॅश केलेला डेटा दाखवला जात आहे.",
   "activity_updated": "अपडेट केले",
   "activity_latest": "नवीनतम सार्वजनिक pushes",

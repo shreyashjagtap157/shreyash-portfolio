@@ -3,6 +3,9 @@ interface ActivityKV {
   get(key: string, options?: { type: 'text'; cacheTtl?: number }): Promise<string | null>
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
 }
+// Locally these come from the gitignored .env (see .env.example, loaded by
+// wrangler dev --env-file); in production they are Worker secrets set with
+// `wrangler secret put`. The browser never receives them.
 interface Env {
   ASSETS: AssetFetcher
   ACTIVITY_KV?: ActivityKV

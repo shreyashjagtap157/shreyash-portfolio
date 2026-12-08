@@ -131,7 +131,7 @@
   "activity_loading": "GitHub-Aktivität wird geladen…",
   "activity_scope": "Aktuelle öffentliche Push-Ereignisse von GitHub. Dies ist kein vollständiger Aktivitätsfeed; private Repository-Ereignisse sind nicht enthalten.",
   "activity_setup_label": "Live-GitHub-Aktivitäten aktivieren",
-  "activity_setup_body": "Live-Beitragsdaten benötigen ein GitHub-Token auf dem Server. Lokal kopiere .dev.vars.example nach .dev.vars, füge GITHUB_TOKEN=dein_token hinzu und starte wrangler dev neu. In Produktion setze GITHUB_TOKEN als Cloudflare-Worker-Secret mit 'wrangler secret put GITHUB_TOKEN'. Das Token bleibt serverseitig; der Browser erhält es nie.",
+  "activity_setup_body": "Live-Beitragsdaten benötigen ein GitHub-Token auf dem Server. Lokal führe npm run env:init aus, um .env zu erstellen, füge GITHUB_TOKEN=dein_token hinzu und starte npm run dev neu. In Produktion setze GITHUB_TOKEN als Cloudflare-Worker-Secret mit 'wrangler secret put GITHUB_TOKEN'. Das Token bleibt serverseitig; der Browser erhält es nie.",
   "activity_stale": "Einige Aktivitätsquellen konnten nicht aktualisiert werden. Die zuletzt erfolgreich zwischengespeicherten Daten werden, soweit verfügbar, angezeigt.",
   "activity_updated": "Aktualisiert",
   "activity_latest": "Neueste öffentliche Pushes",

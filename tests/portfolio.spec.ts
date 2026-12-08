@@ -6,7 +6,12 @@ const WIDTHS = [360, 768, 1024, 1440] as const
 
 async function openPreferences(page: Page) {
   const trigger = page.locator('.preferences-trigger')
+  // Ensure the trigger is visible and scroll it into view for reliability.
+  await expect(trigger).toBeVisible()
+  await trigger.scrollIntoViewIfNeeded()
   if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click()
+  // Wait for the preferences panel to open.
+  await expect(page.locator('#preferences-panel')).toBeVisible()
 }
 
 async function chooseReaderView(page: Page, name: string) {

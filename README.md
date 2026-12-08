@@ -26,9 +26,22 @@ npm run dev
 
 On Windows, if `python3` is not on `PATH`, use `py -3 -m pip install -r requirements.txt`. The build resolves `python3`, `python` or `py -3` automatically.
 
-The default development command builds the static application and starts the Cloudflare Worker locally. For Vite hot reload, use `npm run dev:ui`; it proxies `/api` to port 8787, so run `npx wrangler dev --port 8787` alongside it when you need the GitHub activity or contact endpoints. Without the Worker, those API calls return a 500 and the activity panel shows its unavailable state.
+The default development command builds the static application and starts the Cloudflare Worker locally. Its `predev` hook creates a gitignored `.env` from the committed `.env.example` if one does not exist; fill in your real values there. You can also run `npm run env:init` at any time to create it. `wrangler dev` loads `.env` via `--env-file`, so the Worker sees the same secrets locally that it will see in production.
 
-For the GitHub activity and contact APIs, copy `.dev.vars.example` to `.dev.vars` and fill in the secrets locally; `.dev.vars` is gitignored. Without `GITHUB_TOKEN`, the Worker falls back to public Atom events and returns 502 when neither upstream data nor cache is available — the panel shows its unavailable state rather than fabricated data.
+For Vite hot reload, use `npm run dev:ui`; it proxies `/api` to port 8787, so keep `npm run dev` (or `npx wrangler dev --port 8787 --env-file .env`) running alongside it when you need the GitHub activity or contact endpoints. Without the Worker, those API calls return a 500 and the activity panel shows its unavailable state.
+
+### Secret keys
+
+All secret keys are listed in `.env.example` and live in the gitignored `.env` for local development:
+
+| Key | Used by | Purpose |
+|---|---|---|
+| `GITHUB_TOKEN` | Worker | Contribution calendar via GitHub GraphQL. Without it, only public push events are shown; if neither source nor cache is available, the panel reports unavailable rather than fabricating data. |
+| `RESEND_API_KEY` | Worker | Contact-form delivery through Resend. |
+| `CONTACT_FROM_EMAIL` | Worker | Verified Resend sender address. |
+| `CLOUDFLARE_API_TOKEN` | GitHub Actions only | Deployment. Set it as a repository Actions secret in GitHub Settings; it is never read by the Worker or local dev, and must never be placed in `.env` or source control. |
+
+For production, the three Worker secrets are configured with `npx wrangler secret put <KEY>` (see [deployment notes](docs/DEPLOYMENT.md)). Never commit real values.
 
 ## Verification
 

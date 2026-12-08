@@ -131,7 +131,7 @@
   "activity_loading": "Chargement de l’activité GitHub…",
   "activity_scope": "Événements push publics récents renvoyés par GitHub. Ce flux n’est pas exhaustif ; les événements des dépôts privés ne sont pas inclus.",
   "activity_setup_label": "Activer l’activité GitHub en direct",
-  "activity_setup_body": "Les données de contributions en direct nécessitent un jeton GitHub côté serveur. En local, copiez .dev.vars.example vers .dev.vars, ajoutez GITHUB_TOKEN=votre_jeton et redémarrez wrangler dev. En production, ajoutez GITHUB_TOKEN comme secret Cloudflare Worker avec 'wrangler secret put GITHUB_TOKEN'. Le jeton reste sur le serveur ; le navigateur ne le reçoit jamais.",
+  "activity_setup_body": "Les données de contributions en direct nécessitent un jeton GitHub côté serveur. En local, exécutez npm run env:init pour créer .env, ajoutez GITHUB_TOKEN=votre_jeton et redémarrez npm run dev. En production, ajoutez GITHUB_TOKEN comme secret Cloudflare Worker avec 'wrangler secret put GITHUB_TOKEN'. Le jeton reste sur le serveur ; le navigateur ne le reçoit jamais.",
   "activity_stale": "Certaines sources d’activité n’ont pas pu être actualisées. Les dernières données mises en cache avec succès sont affichées lorsqu’elles sont disponibles.",
   "activity_updated": "Mis à jour",
   "activity_latest": "Derniers push publics",

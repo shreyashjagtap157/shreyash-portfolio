@@ -318,7 +318,7 @@
   "a_evidence_title": "Evidence",
   "a_evidence_pending": "Content for this stage will be added here. Add your methodology notes, decisions, and artifacts.",
   "activity_setup_label": "How to enable live GitHub activity",
-  "activity_setup_body": "Live contribution data needs a GitHub token on the server. Locally, copy .dev.vars.example to .dev.vars, add GITHUB_TOKEN=your_github_personal_access_token and restart wrangler dev. In production, add GITHUB_TOKEN as a Cloudflare Worker secret with 'wrangler secret put GITHUB_TOKEN'. The token stays on the server; the browser never receives it. Without it, this panel shows public push events only and may show an unavailable state.",
+  "activity_setup_body": "Live contribution data needs a GitHub token on the server. Locally, run npm run env:init to create .env, add GITHUB_TOKEN=your_token there and restart npm run dev. In production, add GITHUB_TOKEN as a Cloudflare Worker secret with 'wrangler secret put GITHUB_TOKEN'. The token stays on the server; the browser never receives it. Without it, this panel shows public push events only and may show an unavailable state.",
   "a_1o": "A versioned requirement and specification set, explicit invariants and interfaces, ownership boundaries, and a measurable acceptance matrix.",
   "a_2o": "A scoped, reviewable implementation linked to requirements, with updated documentation and reproducible build or runtime artifacts.",
   "a_3o": "Commit-specific test, security, performance and compatibility results, with diagnostics and reproducible commands.",
