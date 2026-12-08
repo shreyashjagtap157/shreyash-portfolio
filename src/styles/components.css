@@ -132,6 +132,15 @@
 .approach-feedback-mark{color:var(--ac2);font:600 1.8rem/1 var(--m)}
 .approach-feedback h3{margin:0 0 .35rem;font-size:.98rem}
 .approach-feedback p{margin:0;max-width:100ch;color:var(--mut);font-size:.86rem;line-height:1.6}
+.approach-evidence-pages{display:grid;gap:var(--gap);margin-top:calc(var(--sec)*.6);scroll-margin-top:7rem}
+.approach-evidence-page{padding:var(--pad);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.approach-evidence-page h3{margin-bottom:.6rem;font-size:1.05rem}
+.approach-evidence-page .approach-detail{max-width:90ch}
+.approach-evidence-record{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.3rem 1rem;margin:1rem 0;max-width:90ch}
+.approach-evidence-record dt{color:var(--ac2);font:600 .68rem var(--m);letter-spacing:.06em;text-transform:uppercase}
+.approach-evidence-record dd{margin:0;color:var(--fg);font-size:.86rem;line-height:1.55}
+.approach-evidence-placeholder{margin:0;padding-top:.8rem;border-top:1px dashed var(--line);color:var(--mut);font-size:.8rem;line-height:1.55;max-width:90ch}
+@media(max-width:48rem){.approach-evidence-record{grid-template-columns:minmax(0,1fr)}.approach-evidence-record dd{margin-bottom:.5rem}}
 [data-density=compact] .approach-detail,[data-density=compact] .approach-evidence{display:none}
 [data-density=detailed] .approach-record{display:grid}
 @media(max-width:68rem){.approach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.approach-card::after{display:none}}

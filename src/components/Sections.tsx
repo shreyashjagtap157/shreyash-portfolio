@@ -99,11 +99,17 @@ export function Approach() {
         <div><h3 id="approach-feedback-title">{t('a_5h')}</h3><p>{t('a_5')}</p></div>
       </aside>
 
-      {/* Evidence content pages for each methodology stage */}
+      {/* Evidence content pages: the verified stage record, with room for the owner's source notes */}
       <section className="approach-evidence-pages" aria-label={t('a_evidence_pages')}>
         {METHODOLOGY_STAGES.map((stage) => (
           <article key={stage.id} id={`${stage.id}-evidence`} className="approach-evidence-page">
             <h3>{t(stage.title)} — {t('a_evidence_title')}</h3>
+            <p className="approach-detail">{t(stage.description)}</p>
+            <dl className="approach-evidence-record">
+              <dt>{t('a_output')}</dt><dd>{t(stage.output)}</dd>
+              <dt>{t('a_acceptance')}</dt><dd>{t(stage.acceptance)}</dd>
+              <dt>{t('a_limit')}</dt><dd>{t(stage.limitation)}</dd>
+            </dl>
             <p className="approach-evidence-placeholder">{t('a_evidence_pending')}</p>
           </article>
         ))}
